@@ -1,6 +1,18 @@
-/PinSeq-v0.1.zip
-/PinSeq24
-/PinSeq24-Core.zip
-/PinSeq24-TinyTapeout
-/PinSeq24-TinyTapeout.zip
-/ttihp-verilog-template-main.zip
+.DS_Store
+.idea
+*.vcd
+*.fst
+*.fst.hier
+runs
+tt_submission
+src/user_config.json
+src/config_merged.json
+test/sim_build
+test/__pycache__/
+test/results.xml
+test/gate_level_netlist.v
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
