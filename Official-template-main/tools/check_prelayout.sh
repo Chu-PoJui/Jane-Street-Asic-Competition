@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Optional Yosys cell mapping and functional simulation. No routing or SDF.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+: "${PDK_ROOT:?Set PDK_ROOT to the directory containing ihp-sg13cmos5l}"
+export PDK_ROOT="$(cd "$PDK_ROOT" && pwd)"
+export PDK=ihp-sg13cmos5l
+lib="$PDK_ROOT/$PDK/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+if [[ ! -r "$lib" ]]; then
+    echo "Missing Liberty file $lib" >&2
+    exit 1
+fi
+solver="${YOSYS:-yowasp-yosys}"
+command -v "$solver" >/dev/null
+work="$(mktemp -d)"
+trap 'rm -rf -- "$work"' EXIT
+mkdir -p "$work/test"
+cp -R "$root/src" "$root/tools" "$root/programs" "$work/"
+cp "$root/test/"{Makefile,tb.v,test.py} "$work/test/"
+cp "$lib" "$work/test_ihp.lib"
+cd "$work"
+cat > mapped.ys <<'YOSYS'
+read_liberty -lib -ignore_miss_func test_ihp.lib
+read_verilog -sv -Isrc src/tt_um_pj_pinseq24.v src/pinseq_host.sv src/pinseq24.sv
+hierarchy -check -top tt_um_pj_pinseq24
+synth -top tt_um_pj_pinseq24 -flatten -noabc
+dfflibmap -liberty test_ihp.lib
+abc -liberty test_ihp.lib
+clean
+check -assert
+stat -liberty test_ihp.lib
+write_verilog -noattr -noexpr -nodec test/gate_level_netlist.v
+YOSYS
+"$solver" -s mapped.ys
+cd test
+make -B GATES=yes
+python3 -m cocotb_tools.check_results results.xml
