@@ -1,0 +1,58 @@
+# Tiny Tapeout project information
+project:
+  title: "PinSeq24"
+  author: "PinSeq24 contributors"
+  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  description: "Programmable eight-pin sequencer with pulse capture and a 24-bit instruction loader"
+  language: "SystemVerilog"
+  clock_hz: 60000000
+
+  # How many tiles your design occupies? A single tile is about 202x155 uM.
+  tiles: "8x4"
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module: "tt_um_pj_pinseq24"
+
+  # List your project's source files here.
+  # Source files must be in ./src and you must list each source file separately, one per line.
+  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  source_files:
+    - "tt_um_pj_pinseq24.v"
+    - "pinseq_host.sv"
+    - "pinseq24.sv"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
+pinout:
+  # Inputs
+  ui[0]: "Data 0"
+  ui[1]: "Data 1"
+  ui[2]: "Data 2"
+  ui[3]: "Data 3"
+  ui[4]: "Command 0"
+  ui[5]: "Command 1"
+  ui[6]: "Command 2"
+  ui[7]: "REQ toggle"
+
+  # Outputs
+  uo[0]: "Fault / read 0"
+  uo[1]: "Fault / read 1"
+  uo[2]: "Fault / read 2"
+  uo[3]: "Fault / read 3"
+  uo[4]: "Host error / read 4"
+  uo[5]: "Done / read 5"
+  uo[6]: "Busy / read 6"
+  uo[7]: "ACK toggle"
+
+  # Bidirectional pins
+  uio[0]: "GPIO 0"
+  uio[1]: "GPIO 1"
+  uio[2]: "GPIO 2"
+  uio[3]: "GPIO 3"
+  uio[4]: "GPIO 4"
+  uio[5]: "GPIO 5"
+  uio[6]: "GPIO 6"
+  uio[7]: "GPIO 7"
+
+# Do not change!
+yaml_version: 6
