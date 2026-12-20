@@ -1,0 +1,7 @@
+# Run from the repository root. Push/pop/data/reset/clear are unconstrained.
+read_verilog -sv -formal -DPINSEQ_FIFO_PROOF -Iformal src/pinseq_fifo8.sv
+prep -top pinseq_fifo8 -flatten
+chformal -lower
+memory_map
+opt
+sat -verify -prove-asserts -tempinduct -seq 1 -maxsteps 6

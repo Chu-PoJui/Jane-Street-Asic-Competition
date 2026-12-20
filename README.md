@@ -1,8 +1,12 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# PinSeq24
 
-- [Read the documentation for project](docs/info.md)
+A programmable 24-bit sequencer for eight bidirectional pins. Two independent 8-byte FIFOs let the host supply TX and drain RX while a protocol program runs.
+
+- [Tiny Tapeout pinout and first test](docs/info.md)
+- [FIFO instructions, host interface and verification](docs/fifo.md)
+- [UART transmit](programs/uart_tx_fifo.asm), [UART receive](programs/uart_rx_fifo.asm) and [full-duplex SPI mode 0](programs/spi_mode0_fifo.asm)
 
 ## What is Tiny Tapeout?
 

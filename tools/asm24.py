@@ -3,8 +3,8 @@
 import argparse
 from pathlib import Path
 
-OPS = ["HALT", "PIN", "OUTM", "DIRM", "ODM", "SETIO", "SHOUT", "SHIN", "DELAY", "TMO", "WAIT", "COUNT", "LOOP", "LDI", "BR", "CMPW", "BGEW"]
-CONDS = ["AL", "GE", "LT", "EQ", "HI", "LO"]
+OPS = ["HALT", "PIN", "OUTM", "DIRM", "ODM", "SETIO", "SHOUT", "SHIN", "DELAY", "TMO", "WAIT", "COUNT", "LOOP", "LDI", "BR", "CMPW", "BGEW", "PULL", "PUSH"]
+CONDS = ["AL", "GE", "LT", "EQ", "HI", "LO", "TXNE", "RXSPACE"]
 EVENTS = ["LOW", "HIGH", "RISE", "FALL"]
 CAP = ["NONE", "START", "STOP"]
 
@@ -24,6 +24,12 @@ def encode(op, args, symbols, depth):
             raise ValueError("undefined branch target " + label)
         return addr
 
+    if op in ("PULL", "PUSH"):
+        if not args:
+            return base
+        if args == ["WAIT"]:
+            return base | 1
+        raise ValueError(f"{op} accepts only optional WAIT")
     if op == "HALT":
         (mode,) = args
         return base | ["RELEASE", "HOLD"].index(mode)

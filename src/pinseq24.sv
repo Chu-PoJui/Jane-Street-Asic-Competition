@@ -1,10 +1,13 @@
 // Single-issue, completion-PC core. All host signals are synchronous to clk.
-// Word loader, no board-specific serializer or FIFO. GPIO input is asynchronous.
+// Explicit FIFO instructions share the event timeout. GPIO input is asynchronous.
 `default_nettype none
 module pinseq24(
     input wire clk, input wire rst_n,
     input wire clear_i, input wire load_i, input wire [23:0] word_i,
     input wire start_i, input wire [7:0] tx_i,
+    input wire [7:0] tx_head_i,
+    input wire tx_valid_i, rx_ready_i,
+    output wire tx_pop_o, rx_push_o,
     input wire [7:0] pin_i,
     output wire [7:0] pin_o, output wire [7:0] pin_oe,
     output wire busy_o, output reg done_o, output reg [3:0] fault_o,
@@ -33,12 +36,18 @@ module pinseq24(
     wire falling = !sample && prev_q[p];
     wire matched = event_sel==0 ? !sample : event_sel==1 ? sample :
                    event_sel==2 ? rising : falling;
+    // All wait types use the same EVENT state and TMO budget. A transfer
+    // becoming possible on the last allowed sample takes priority over timeout.
+    wire blocked = (op==WAIT_EVT && !matched) ||
+                   (op==PULL && ins[0] && !tx_valid_i) ||
+                   (op==PUSH && ins[0] && !rx_ready_i);
     wire [15:0] duration_m1 = op==DELAY ? ins[15:0] :
                        (op>=OUTM && op<=SETIO) ? {13'b0,ins[2:0]} :
                        (op==PIN || op==SHOUT || op==SHIN || op==WAIT_EVT)
                        ? {4'b0,ins[11:0]} : 16'd0;
     wire branch_yes = cond==0 || (cond==1 && !lt) || (cond==2 && lt) ||
-                      (cond==3 && eq) || (cond==4 && sample) || (cond==5 && !sample);
+                      (cond==3 && eq) || (cond==4 && sample) || (cond==5 && !sample) ||
+                      (cond==6 && tx_valid_i) || (cond==7 && rx_ready_i);
     wire jump = (op==BR && branch_yes) || (op==LOOP && lc>1) ||
                 (op==BGEW && elapsed >= {11'b0,ins[18:6]});
     // Seven bits prevent a sequential increment of address 63 wrapping to zero.
@@ -54,7 +63,7 @@ module pinseq24(
     reg illegal;
     always @* begin
         case (op)
-            HALT: illegal = |ins[18:1];
+            HALT,PULL,PUSH: illegal = |ins[18:1];
             PIN,SHOUT,SHIN: illegal = |ins[14:12];
             OUTM,DIRM,ODM,SETIO,BGEW: illegal=0;
             DELAY,TMO,CMPW: illegal=|ins[18:16];
@@ -62,7 +71,7 @@ module pinseq24(
             COUNT: illegal=|ins[18:8];
             LOOP: illegal=|ins[18:6];
             LDI: illegal=|ins[17:8];
-            BR: illegal=cond>5 || (|ins[12:6]) || (cond<4 && p!=0);
+            BR: illegal=(|ins[12:6]) || ((cond!=4 && cond!=5) && p!=0);
             default: illegal=1;
         endcase
     end
@@ -80,7 +89,9 @@ module pinseq24(
             else if (op==BR && cond>=1 && cond<=3 && !cmp_valid) trap=F_COMPARE;
             else if (op==WAIT_EVT && cap_sel==2 && !start_valid) trap=F_CAPTURE;
             else if (op!=HALT && candidate>=words) trap=F_PC;
-            else if (op==WAIT_EVT && !matched &&
+            else if (op==PULL && !ins[0] && !tx_valid_i) trap=F_TX_EMPTY;
+            else if (op==PUSH && !ins[0] && !rx_ready_i) trap=F_RX_FULL;
+            else if (blocked &&
                       ((state==ISSUE && timeout_m1==0) || (state==EVENT && remaining<=1)))
                 trap=F_TIMEOUT;
         end
@@ -102,8 +113,10 @@ module pinseq24(
             default: begin end
         endcase
     end
-    wire action = (state==ISSUE || state==EVENT) && trap==F_NONE && op!=HALT
-                   && (op!=WAIT_EVT || matched);
+    wire action = (state==ISSUE || state==EVENT) && trap==F_NONE && op!=HALT && !blocked;
+    // A stalled or faulting instruction must not consume or deposit a byte.
+    assign tx_pop_o  = action && op==PULL;
+    assign rx_push_o = action && op==PUSH;
     always @(posedge clk) begin
         if (!rst_n) begin
             ff1<=0; sync_q<=0; prev_q<=0; stamp<=0;
@@ -135,7 +148,7 @@ module pinseq24(
             if (op==HALT) begin
                 done_o<=1; state<=IDLE;
                 if (!ins[0]) begin dir<=0; pad_enable<=0; end
-            end else if (op==WAIT_EVT && !matched) begin
+            end else if (blocked) begin
                 state<=EVENT;
                 remaining<=state==ISSUE ? timeout_m1 : remaining-1'b1;
             end else if (action) begin
@@ -148,6 +161,7 @@ module pinseq24(
                     pad_enable<=dir_d & ~(od_d & val_d);
                 end
                 case (op)
+                    PULL: tx<=tx_head_i;
                     SHOUT: tx<=ins[15] ? {tx[6:0],1'b0} : {1'b0,tx[7:1]};
                     SHIN: rx<=ins[15] ? {rx[6:0],sample} : {sample,rx[7:1]};
                     LDI: if (ins[18]) rx<=ins[7:0]; else tx<=ins[7:0];

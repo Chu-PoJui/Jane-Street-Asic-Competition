@@ -8,7 +8,7 @@ TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
 PROJECT_SOURCES = tt_um_pj_pinseq24.v \
 				  pinseq24.sv \
-				  pinseq_host.sv
+				  pinseq_host.sv pinseq_fifo8.sv
 
 ifneq ($(GATES),yes)
 

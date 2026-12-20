@@ -22,17 +22,26 @@ cp "$lib" "$work/test_ihp.lib"
 cd "$work"
 cat > mapped.ys <<'YOSYS'
 read_liberty -lib -ignore_miss_func test_ihp.lib
-read_verilog -sv -Isrc src/tt_um_pj_pinseq24.v src/pinseq_host.sv src/pinseq24.sv
+read_verilog -sv -Isrc src/tt_um_pj_pinseq24.v src/pinseq_host.sv src/pinseq_fifo8.sv src/pinseq24.sv
 hierarchy -check -top tt_um_pj_pinseq24
 synth -top tt_um_pj_pinseq24 -flatten -noabc
 dfflibmap -liberty test_ihp.lib
 abc -liberty test_ihp.lib
 clean
 check -assert
-stat -liberty test_ihp.lib
+tee -o mapped-stats.json stat -json -liberty test_ihp.lib
 write_verilog -noattr -noexpr -nodec test/gate_level_netlist.v
 YOSYS
 "$solver" -s mapped.ys
+python3 - <<'PYTHON'
+import json
+from pathlib import Path
+top = json.loads(Path("mapped-stats.json").read_text())["modules"][r"\tt_um_pj_pinseq24"]
+cells = top["num_cells_by_type"]
+count = sum(n for k, n in cells.items() if k.startswith("sg13cmos5l_"))
+dffs = sum(n for k, n in cells.items() if k.startswith("sg13cmos5l_df"))
+print(f"Pre-layout TT mapping: {count} standard cells, {dffs} DFFs, {top['area']:.3f} um^2")
+PYTHON
 cd test
 make -B GATES=yes
 python3 -m cocotb_tools.check_results results.xml

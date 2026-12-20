@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Compare a PinSeq24 LibreLane run with 64b7e43. Input: extracted runs/wokwi."""
+"""Compare PinSeq24 FIFO8 with the post-repair baseline ea27ee3. Input: extracted runs/wokwi."""
 import argparse
 import csv
-import hashlib
 import json
 import math
 import re
@@ -11,13 +10,13 @@ import sys
 from pathlib import Path
 
 TOP = "tt_um_pj_pinseq24"
-# Action 50568695617, attempt 2. Slack in ns, reported Fmax in MHz, power in mW.
+# Action 50666066309. Slack in ns, reported Fmax in MHz, power in mW.
 BASE = {
-    "nom_slow_1p08V_125C": ("SS", 2.698564, 0.628234, 71.60, 7.164654),
-    "nom_typ_1p20V_25C": ("TT", 7.749260, 0.299402, 112.15, 9.056094),
-    "nom_fast_1p32V_m40C": ("FF", 9.228593, 0.112569, 169.09, 11.320290),
+    "nom_slow_1p08V_125C": ("SS", 2.828746, 0.638608, 72.27, 7.1635),
+    "nom_typ_1p20V_25C": ("TT", 7.832595, 0.305854, 113.21, 9.0546),
+    "nom_fast_1p32V_m40C": ("FF", 9.164897, 0.116734, 170.57, 11.3183),
 }
-LINK = "https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50568695617/attempts/2"
+LINK = "https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50666066309"
 
 
 def field(text, pattern, label):
@@ -97,15 +96,6 @@ def layout_stats(gds):
     return count, area * db.dbu ** 2, buffers
 
 
-def same_design():
-    # Normalize line endings for WSL checkouts. Include the one approved B change.
-    repo = Path(__file__).resolve().parents[1]
-    files = ("info.yaml", "src/config.json", "src/tt_um_pj_pinseq24.v",
-             "src/pinseq24.sv", "src/pinseq24.svh", "src/pinseq_host.sv")
-    content = b"\0".join((repo / f).read_text().encode() for f in files)
-    return hashlib.sha256(content).hexdigest() == "c50b7a95441f0030d5f08c3d8b8d6f003098db753a051372ddf7c7807cf3ad8f"
-
-
 def compare(root):
     cfg = json.loads((root / "resolved.json").read_text())
     if cfg["DESIGN_NAME"] != TOP or cfg["PDK"] != "ihp-sg13cmos5l":
@@ -119,18 +109,21 @@ def compare(root):
     enabled = cfg["RUN_POST_GRT_DESIGN_REPAIR"] is True
     completed = len(list(root.glob("*-openroad-repairdesignpostgrt/state_out.json"))) == 1
     rows = {c: measure(sta / c) for c in BASE}
-    source_ok = same_design()
-    valid = source_ok and enabled and completed and limit == 8 and math.isclose(period, 16.666)
+    # RTL changes are intentional. Check the actual inputs in the run directory.
+    expected = {TOP + ".v", "pinseq_host.sv", "pinseq_fifo8.sv", "pinseq24.sv"}
+    source_ok = {Path(f).name for f in cfg["VERILOG_FILES"]} == expected
+    valid = source_ok and enabled and completed and limit == 10 and math.isclose(period, 16.666)
     clean = all(not any(counts) and min(values[:2]) >= 0 for counts, values, _ in rows.values())
     verdict = ("INCONCLUSIVE" if not valid else
                "TARGET MET" if clean else "TARGET MISSED")
-    print(f"## PinSeq24 Experiment 0 — {verdict}\n")
-    print(f"[Baseline 64b7e43]({LINK}) → this run. Post-GRT repair enabled = {enabled}, "
-          f"completed = {completed}. Max fanout = {limit:g}. Clock = {period:g} ns.\n")
+    print(f"## PinSeq24 FIFO8 timing and electrical checks — {verdict}\n")
+    print(f"[Baseline ea27ee3]({LINK}) → this run. Post-GRT repair enabled = {enabled}, "
+          f"completed = {completed}. Global fanout limit = {limit:g}. Clock = {period:g} ns.\n")
     if not source_ok:
-        print("Inputs differ from the Experiment 0 source snapshot. Verify RTL, info.yaml and src/config.json.\n")
-    print("Baseline violations per corner were 1 fanout, 0 slew, 0 cap. "
-          "Check the entire design because cell names can change.\n")
+        print("Unexpected RTL file list. Check VERILOG_FILES in resolved.json.\n")
+    if not valid:
+        print("Check the four FIFO8 sources, completed repair, global limit 10 and 16.666 ns clock.\n")
+    print("The baseline had zero fanout, slew and capacitance violations in all three corners.\n")
     print("| PVT | Fanout / slew / cap violations | Setup ns | Hold ns | Fmax MHz | Est. power mW |")
     print("|---|---:|---:|---:|---:|---:|")
     for c, (counts, values, _) in rows.items():
@@ -154,15 +147,18 @@ def compare(root):
     final = root / "final"
     try:
         count, area, buffers = layout_stats(final / "gds" / (TOP + ".gds"))
-        print(f"- Non-fill, non-decap instances: 11912 → {count}")
-        print(f"- Cell boundary area excluding fill and decap (µm²): 224381.4 → {area:.1f}")
-        print(f"- BUF cells including clock buffers: 1805 → {buffers}")
+        print(f"- Non-fill, non-decap instances: 11911 → {count}")
+        print(f"- Cell boundary area excluding fill and decap (µm²): 224377.8 → {area:.1f}")
+        print(f"- BUF cells including clock buffers: 1806 → {buffers}")
     except (ImportError, OSError, RuntimeError, ValueError) as error:
         print(f"- Cell statistics unavailable ({error}).")
     with (final / "metrics.csv").open(encoding="utf-8-sig") as f:
         metrics = {r[0]: r[1] for r in csv.reader(f) if len(r) >= 2}
+    if "design__instance__utilization" in metrics:
+        util = num(metrics["design__instance__utilization"])
+        print(f"- Reported utilization (%): 18.5717 → {100 * util:.4f}")
     if "route__wirelength" in metrics:
-        print(f"- Route wire length (µm): 576666 → {num(metrics['route__wirelength']):.0f}")
+        print(f"- Route wire length (µm): 576663 → {num(metrics['route__wirelength']):.0f}")
     return 0 if valid else 2
 
 

@@ -18,7 +18,7 @@ jobs:
         with:
           pdk: ihp-sg13cmos5l # or ihp-sg13g2
 
-      - name: Compare fanout and post-route PPA with 64b7e43
+      - name: Compare FIFO8 post-route PPA with ea27ee3
         if: github.ref != 'refs/heads/main'
         continue-on-error: true
         run: python3 tools/fanout_report.py runs/wokwi | tee -a "$GITHUB_STEP_SUMMARY"
