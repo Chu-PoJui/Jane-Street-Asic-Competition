@@ -4,6 +4,8 @@
 import argparse
 import csv
 import json
+import re
+from collections import Counter
 from pathlib import Path
 import sys
 
@@ -17,6 +19,43 @@ REFERENCE = {
     "nom_typ_1p20V_25C": ("TT", 6.267115, 0.293232, 96.16, 10.0151),
     "nom_fast_1p32V_m40C": ("FF", 8.912946, 0.101274, 144.63, 12.4991),
 }
+
+
+def wire_limit(cfg, grt):
+    """Match the applied post-route-estimate repair setting to the resolved config."""
+    limit = num(cfg["GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH"])
+    if limit > 0:
+        log = (grt / "openroad-repairdesignpostgrt.log").read_text()
+        commands = re.findall(r"^\+ repair_design\b.*?-max_wire_length\s+(\S+)", log, re.M)
+        if not commands or any(num(v) != limit for v in commands):
+            raise ValueError("Cannot confirm applied post-GRT repair wire length")
+    return limit
+
+
+def show_ss_paths(directory, total):
+    if not total:
+        return
+    starts = Counter()
+    paths = (directory / "max.rpt").read_text().split("Startpoint: ")[1:]
+    for path in paths:
+        if re.search(r"slack\s+\(VIOLATED\)", path):
+            starts[path.split()[0]] += 1
+    n = sum(starts.values())
+    print(f"\nSS max.rpt has {n} failing paths. STA reports {total} violating endpoints.")
+    if starts:
+        print("\nMost frequent launch points among those paths\n\n" +
+              ", ".join(f"`{pin}` ({count})" for pin, count in starts.most_common(5)))
+
+
+def show_electrical(directory, name):
+    report = (directory / "checks.rpt").read_text()
+    for kind in ("slew", "capacitance"):
+        table = re.search(rf"^max {kind}[ \t]*\n(.*?)(?:\n\s*\n|\Z)", report, re.M | re.S)
+        if table:
+            bad = [s.strip() for s in table[1].splitlines() if "(VIOLATED)" in s]
+            if bad:
+                print(f"\n{name} max {kind}, first 12 pins (limit, actual, slack)\n\n```text\n"
+                      + "\n".join(bad[:12]) + "\n```")
 
 
 def report(root, variant):
@@ -43,6 +82,7 @@ def report(root, variant):
             or [applied_fanout(d) for d in (gpl, grt)] != [7, 7]
             or any(applied_fanout(sta / c) != 10 for c in REFERENCE)):
         raise ValueError("Expected completed post-GRT repair and applied fanout 7/7 then 10/10/10")
+    limit = wire_limit(cfg, grt)
     timing_on = cfg["RUN_POST_GRT_RESIZER_TIMING"]
     if timing_on:
         step, = root.glob("*-openroad-resizertimingpostgrt")
@@ -80,6 +120,8 @@ def report(root, variant):
     label = {"flat": "3A flat", "banked": "3B banked"}[variant]
     if timing_on:
         label = "3C banked" if variant == "banked" else "flat with post-GRT timing repair"
+    if timing_on and limit > 0 and variant == "banked":
+        label = "3D banked"
     print(f"## Experiment {label} · 60 MHz timing and electrical checks · {'PASS' if ok else 'FAIL'}\n")
     print(f"[64-word reference 6194070]({RUN}) → 128 words. Clock 16.666 ns. "
           "Fanout limits 7 during repair and 10 at final STA.\n")
@@ -89,6 +131,9 @@ def report(root, variant):
               "Check its log for actual changes.\n")
     else:
         print("Post-GRT timing step disabled.\n")
+    if limit > 0:
+        print(f"Verified post-GRT repair wire-length setting {limit:g} µm. "
+              "This setting applies before detailed routing.\n")
     print("Setup / hold violation counts by corner — " +
           ", ".join(f"{name} {su} / {ho}" for name, (su, ho) in violations.items()) + ".\n")
     if variant == "banked" and timing_on:
@@ -96,6 +141,11 @@ def report(root, variant):
         ws = num(m["timing__setup__ws__corner:" + ss])
         print("[3B ff90fdd](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50770279360)"
               f" SS setup −1.319336 ns, 194 violations → {ws:+.6f} ns, {violations['SS'][0]} violations.\n")
+        if limit > 0:
+            tns_ss = num(m["timing__setup__tns__corner:" + ss])
+            print("[3C 123bbcb](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50862577513)"
+                  f" SS setup −0.778330 → {ws:+.6f} ns, TNS −23.881717 → {tns_ss:+.6f} ns, "
+                  f"80 → {violations['SS'][0]} violations.\n")
     print("| PVT | Fanout / slew / cap | Setup ns | Hold ns | Fmax MHz | Est. power mW | Setup / hold TNS ns |")
     print("|---|---:|---:|---:|---:|---:|---:|")
     for name, counts, pairs, tns, _ in rows:
@@ -108,6 +158,9 @@ def report(root, variant):
                                  ("Utilization (%)", 20.7144, 100 * util, 4),
                                  ("Wire length (µm)", 597899, length, 0)):
         print(f"| {metric} | {old:.{p}f} | {new:.{p}f} | {100*(new/old-1):+.2f}% |")
+    show_ss_paths(sta / "nom_slow_1p08V_125C", violations["SS"][0])
+    for corner, (name, *_) in REFERENCE.items():
+        show_electrical(sta / corner, name)
     for name, _, _, _, pins in rows:
         if pins:
             print(f"\n{name} fanout issues\n\n```text\n" + "\n".join(pins) + "\n```")
