@@ -7,6 +7,7 @@ A programmable 24-bit sequencer for eight bidirectional pins. Two independent 8-
 - [Tiny Tapeout pinout and first test](docs/info.md)
 - [FIFO instructions, host interface and verification](docs/fifo.md)
 - [UART transmit](programs/uart_tx_fifo.asm), [UART receive](programs/uart_rx_fifo.asm) and [full-duplex SPI mode 0](programs/spi_mode0_fifo.asm)
+- [I²C controller and single-reset UART, SPI and I²C demo](docs/i2c.md)
 
 ## What is Tiny Tapeout?
 

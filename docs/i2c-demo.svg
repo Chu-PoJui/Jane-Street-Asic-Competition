@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 744" width="1440" height="744" role="img" aria-labelledby="title desc">
+<title id="title">One PinSeq24 core runs four program loads under one hardware reset</title>
+<desc id="desc">A gate-level simulation sends UART 55, reads SPI 10, writes pointer 10 to I2C address 50 and reads AB CD, then sends UART A5. A zoom shows the I2C clock, data and acknowledge bits.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif}.mono{font-family:Consolas,monospace}</style>
+<rect x="0.0" y="0" width="1440.0" height="744" rx="0" fill="#ffffff"/>
+<rect x="0.0" y="0" width="1440.0" height="114" rx="0" fill="#102a43"/>
+<text x="42.0" y="39" font-size="16" fill="#acf2dd" font-weight="700" text-anchor="start" class="sans">PINSEQ24   /   EXPERIMENT 2   •   IHP CMOS5L     •     NETLIST   11f43e7</text>
+<text x="42.0" y="87" font-size="38" fill="#ffffff" font-weight="700" text-anchor="start" class="sans">One reset, four program loads</text>
+<text x="1396.0" y="85" font-size="21" fill="#ffffff" font-weight="400" text-anchor="end" class="sans">21,717 matching RTL and gate samples</text>
+<rect x="42.0" y="139" width="324.0" height="160" rx="9" fill="#f4f7fa"/>
+<rect x="59.0" y="158" width="29.0" height="25" rx="4" fill="#165ea2"/>
+<text x="73.0" y="177" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="sans">1</text>
+<text x="100.0" y="179" font-size="23" fill="#102a43" font-weight="700" text-anchor="start" class="sans">UART TX</text>
+<text x="59.0" y="209" font-size="18" fill="#165ea2" font-weight="700" text-anchor="start" class="mono">Send 0x55</text>
+<path d="M60 230H86.00V256H112.00V230H138.00V256H164.00V230H190.00V256H216.00V230H242.00V256H268.00V230H294.00V256H320.00V230H346" fill="none" stroke="#165ea2" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="59.0" y="284" font-size="15" fill="#465f77" font-weight="700" text-anchor="start" class="sans">P0   /   TX</text>
+<text x="347.0" y="284" font-size="16" fill="#465f77" font-weight="400" text-anchor="end" class="sans">95.53 µs</text>
+<rect x="386.0" y="139" width="324.0" height="160" rx="9" fill="#f4f7fa"/>
+<rect x="403.0" y="158" width="29.0" height="25" rx="4" fill="#007569"/>
+<text x="417.0" y="177" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="sans">2</text>
+<text x="444.0" y="179" font-size="23" fill="#102a43" font-weight="700" text-anchor="start" class="sans">SPI mode 0</text>
+<text x="403.0" y="209" font-size="18" fill="#007569" font-weight="700" text-anchor="start" class="mono">TX 0x9F   /   RX 0x10</text>
+<path d="M404 256H435.56V230H451.34V256H467.12V230H482.90V256H498.68V230H514.46V256H530.23V230H546.01V256H561.79V230H577.57V256H593.35V230H609.13V256H624.91V230H640.69V256H656.47V230H672.25V256H690" fill="none" stroke="#007569" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="403.0" y="284" font-size="15" fill="#465f77" font-weight="700" text-anchor="start" class="sans">P0   /   SCK</text>
+<text x="691.0" y="284" font-size="16" fill="#465f77" font-weight="400" text-anchor="end" class="sans">2.43 µs</text>
+<rect x="730.0" y="139" width="324.0" height="160" rx="9" fill="#f4f7fa"/>
+<rect x="747.0" y="158" width="29.0" height="25" rx="4" fill="#aa3f1b"/>
+<text x="761.0" y="177" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="sans">3</text>
+<text x="788.0" y="179" font-size="23" fill="#102a43" font-weight="700" text-anchor="start" class="sans">I²C register read</text>
+<text x="747.0" y="209" font-size="18" fill="#aa3f1b" font-weight="700" text-anchor="start" class="mono">0x10   →   0xAB  0xCD</text>
+<path d="M748 230H751.61V256H755.94V230H761.70V256H767.46V230H773.21V256H802.00V230H802.15V256H825.03V230H830.78V256H853.81V230H853.96V256H859.72V230H865.71V256H870.01V230H875.76V256H881.52V230H887.28V256H910.30V230H916.21V256H921.97V230H927.73V256H933.49V230H939.24V256H945.00V230H950.76V256H956.51V230H967.87V256H973.63V230H985.30V256H996.81V230H1008.32V256H1014.08V230H1025.44V256H1030.43V230H1034" fill="none" stroke="#aa3f1b" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="747.0" y="284" font-size="15" fill="#465f77" font-weight="700" text-anchor="start" class="sans">P0   /   SDA</text>
+<text x="1035.0" y="284" font-size="16" fill="#465f77" font-weight="400" text-anchor="end" class="sans">124.21 µs</text>
+<rect x="1074.0" y="139" width="324.0" height="160" rx="9" fill="#f4f7fa"/>
+<rect x="1091.0" y="158" width="29.0" height="25" rx="4" fill="#165ea2"/>
+<text x="1105.0" y="177" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle" class="sans">4</text>
+<text x="1132.0" y="179" font-size="23" fill="#102a43" font-weight="700" text-anchor="start" class="sans">UART TX</text>
+<text x="1091.0" y="209" font-size="18" fill="#165ea2" font-weight="700" text-anchor="start" class="mono">Send 0xA5</text>
+<path d="M1092 230H1118.00V256H1144.00V230H1170.00V256H1196.00V230H1222.00V256H1274.00V230H1300.00V256H1326.00V230H1378" fill="none" stroke="#165ea2" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="1091.0" y="284" font-size="15" fill="#465f77" font-weight="700" text-anchor="start" class="sans">P0   /   TX</text>
+<text x="1379.0" y="284" font-size="16" fill="#465f77" font-weight="400" text-anchor="end" class="sans">95.53 µs</text>
+<text x="42.0" y="327" font-size="17" fill="#465f77" font-weight="400" text-anchor="start" class="sans">Each panel spans one BUSY interval. The host clears and reloads the program between panels. rst_n stays high.</text>
+<path d="M42 350H1398" fill="none" stroke="#ccd8e2" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="42.0" y="391" font-size="28" fill="#102a43" font-weight="700" text-anchor="start" class="sans">I²C bus during load 3</text>
+<text x="1398.0" y="389" font-size="18" fill="#465f77" font-weight="400" text-anchor="end" class="sans">7-bit address 0x50     /     150 clocks per bit     /     400 kHz nominal</text>
+<rect x="157.8" y="443" width="226.2" height="38" rx="4" fill="#e8f1fa"/>
+<text x="270.9" y="469" font-size="19" fill="#165ea2" font-weight="700" text-anchor="middle" class="sans">0xA0  ·  Addr W</text>
+<rect x="359.7" y="484" width="25.4" height="126" rx="2" fill="#fff1e6"/>
+<path d="M172.0 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="174.0" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M197.4 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="199.4" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M222.7 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="224.7" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M248.1 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="250.1" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M273.4 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="275.5" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M298.8 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="300.8" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M324.2 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="326.2" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M349.5 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="351.5" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M374.9 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="376.9" y="631" font-size="16" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="mono">0</text>
+<text x="372.3" y="656" font-size="15" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="sans">ACK</text>
+<rect x="386.0" y="443" width="226.2" height="38" rx="4" fill="#e8f1fa"/>
+<text x="499.1" y="469" font-size="19" fill="#165ea2" font-weight="700" text-anchor="middle" class="sans">0x10  ·  Pointer</text>
+<rect x="587.9" y="484" width="25.4" height="126" rx="2" fill="#fff1e6"/>
+<path d="M400.2 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="402.3" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M425.6 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="427.6" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M450.9 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="453.0" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M476.3 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="478.3" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M501.7 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="503.7" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M527.0 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="529.1" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M552.4 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="554.4" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M577.7 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="579.8" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M603.1 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="605.1" y="631" font-size="16" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="mono">0</text>
+<text x="600.6" y="656" font-size="15" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="sans">ACK</text>
+<rect x="660.2" y="443" width="226.2" height="38" rx="4" fill="#e8f1fa"/>
+<text x="773.3" y="469" font-size="19" fill="#165ea2" font-weight="700" text-anchor="middle" class="sans">0xA1  ·  Addr R</text>
+<rect x="862.1" y="484" width="25.4" height="126" rx="2" fill="#fff1e6"/>
+<path d="M674.4 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="676.5" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M699.8 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="701.8" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M725.2 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="727.2" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M750.5 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="752.5" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M775.9 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="777.9" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M801.2 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="803.3" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M826.6 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="828.6" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M852.0 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="854.0" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M877.3 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="879.3" y="631" font-size="16" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="mono">0</text>
+<text x="874.8" y="656" font-size="15" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="sans">ACK</text>
+<rect x="888.5" y="443" width="226.2" height="38" rx="4" fill="#e0f5ed"/>
+<text x="1001.6" y="469" font-size="19" fill="#007569" font-weight="700" text-anchor="middle" class="sans">0xAB  ·  Data</text>
+<rect x="1090.3" y="484" width="25.4" height="126" rx="2" fill="#fff1e6"/>
+<path d="M902.7 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="904.7" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M928.0 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="930.1" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M953.4 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="955.4" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M978.8 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="980.8" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M1004.1 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1006.1" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M1029.5 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1031.5" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M1054.8 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1056.9" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M1080.2 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1082.2" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M1105.5 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1107.6" y="631" font-size="16" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="mono">0</text>
+<text x="1103.0" y="656" font-size="15" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="sans">ACK</text>
+<rect x="1116.7" y="443" width="226.2" height="38" rx="4" fill="#e0f5ed"/>
+<text x="1229.8" y="469" font-size="19" fill="#007569" font-weight="700" text-anchor="middle" class="sans">0xCD  ·  Data</text>
+<rect x="1318.6" y="484" width="25.4" height="126" rx="2" fill="#fff1e6"/>
+<path d="M1130.9 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1132.9" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M1156.3 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1158.3" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M1181.6 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1183.7" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M1207.0 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1209.0" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M1232.3 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1234.4" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M1257.7 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1259.7" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M1283.1 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1285.1" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">0</text>
+<path d="M1308.4 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1310.4" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="middle" class="mono">1</text>
+<path d="M1333.8 486V607" fill="none" stroke="#ccd8e2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1335.8" y="631" font-size="16" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="mono">1</text>
+<text x="1331.2" y="656" font-size="15" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="sans">NACK</text>
+<path d="M141.1 433V608" fill="none" stroke="#aa3f1b" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="141.1" y="426" font-size="15" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="sans">START</text>
+<path d="M643.7 433V608" fill="none" stroke="#aa3f1b" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="643.7" y="426" font-size="15" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="sans">Sr</text>
+<path d="M1369.3 433V608" fill="none" stroke="#aa3f1b" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="1369.3" y="426" font-size="15" fill="#aa3f1b" font-weight="700" text-anchor="middle" class="sans">STOP</text>
+<text x="44.0" y="521" font-size="21" fill="#102a43" font-weight="700" text-anchor="start" class="sans">SCL</text>
+<path d="M125 496H156.78V531H172.00V496H182.14V531H197.36V496H207.50V531H222.72V496H232.86V531H248.08V496H258.22V531H273.43V496H283.58V531H298.79V496H308.94V531H324.15V496H334.30V531H349.51V496H359.65V531H374.87V496H385.01V531H400.23V496H410.37V531H425.59V496H435.73V531H450.95V496H461.09V531H476.31V496H486.45V531H501.66V496H511.81V531H527.02V496H537.17V531H552.38V496H562.53V531H577.74V496H587.88V531H603.10V496H613.24V531H628.46V496H659.23V531H674.44V496H684.59V531H699.80V496H709.95V531H725.16V496H735.30V531H750.52V496H760.66V531H775.88V496H786.02V531H801.24V496H811.38V531H826.60V496H836.74V531H851.96V496H862.10V531H877.31V496H887.46V531H902.67V496H912.82V531H928.03V496H938.18V531H953.39V496H963.53V531H978.75V496H988.89V531H1004.11V496H1014.25V531H1029.47V496H1039.61V531H1054.83V496H1064.97V531H1080.19V496H1090.33V531H1105.54V496H1115.69V531H1130.90V496H1141.05V531H1156.26V496H1166.41V531H1181.62V496H1191.77V531H1206.98V496H1217.12V531H1232.34V496H1242.48V531H1257.70V496H1267.84V531H1283.06V496H1293.20V531H1308.42V496H1318.56V531H1333.77V496H1343.92V531H1359.13V496H1385" fill="none" stroke="#102a43" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="44.0" y="589" font-size="21" fill="#007569" font-weight="700" text-anchor="start" class="sans">SDA</text>
+<path d="M125 564H141.06V599H160.16V564H185.52V599H210.88V564H236.24V599H363.04V564H363.71V599H464.47V564H489.83V599H591.27V564H591.94V599H617.30V564H643.67V599H662.61V564H687.97V599H713.33V564H738.69V599H840.12V564H866.16V599H891.52V564H916.87V599H942.23V564H967.59V599H992.95V564H1018.31V599H1043.67V564H1093.71V599H1119.07V564H1170.46V599H1221.18V564H1271.90V599H1297.26V564H1347.30V599H1369.28V564H1385" fill="none" stroke="#007569" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="44.0" y="631" font-size="16" fill="#465f77" font-weight="700" text-anchor="start" class="sans">Bits</text>
+<rect x="0.0" y="682" width="1440.0" height="62" rx="0" fill="#edf3f7"/>
+<text x="42.0" y="720" font-size="17" fill="#102a43" font-weight="400" text-anchor="start" class="sans">Sr = repeated START. The controller ends the read with NACK and STOP. Functional simulation with ideal pull-ups and no SDF.</text>
+</svg>

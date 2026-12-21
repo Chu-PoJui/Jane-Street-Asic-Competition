@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from asm24 import assemble
 from fifo_host import FifoHost
+from i2c_bus import stalled, transaction
+from i2c24 import generate
 
 STATUS, LOAD, TX_LO, TX_HI, START, CLEAR, READ = range(7)
 BUSY, DONE, HOST_ERROR = 0x40, 0x20, 0x10
@@ -539,3 +541,60 @@ async def spi_fifo_streaming_duplex(dut):
             received.append(await q.try_get())
         assert received == response
         assert await q.try_get() is None
+
+
+@cocotb.test()
+async def i2c_write_and_probe(dut):
+    h = await setup(dut)
+    for name, mode, count, speed in [
+        ("write_100", "write", 0, 100),
+        ("read_400", "read", 8, 400),
+        ("write_read_400", "write_read", 2, 400),
+    ]:
+        assert image("i2c_" + name) == assemble(generate(mode, 0x50, count, speed))
+    await transaction(h, "write", b"\x10\xa5", khz=100)
+    await transaction(h, "write", address=0x08)
+    await transaction(h, "write", bytes(range(8)), address=0x77)
+
+
+@cocotb.test()
+async def i2c_read_and_repeated_start(dut):
+    h = await setup(dut)
+    await transaction(h, "read", data=b"\x00", address=0x39, khz=100)
+    await transaction(h, "read", data=b"\x00\xff\xaa\x55\x80\x01\xfb\x3c")
+    await transaction(h, "write_read", b"\x10", b"\xab\xcd")
+    await transaction(h, "write_read", b"\x00\xff", b"\x80", khz=100)
+    await transaction(h, "write_read", bytes(range(8)), bytes(range(255, 247, -1)))
+
+
+@cocotb.test()
+async def i2c_target_nack(dut):
+    h = await setup(dut)
+    await transaction(h, "write", b"\x12", nack=0)
+    await transaction(h, "write_read", b"\x12\x34", b"\x77", nack=1)
+    await transaction(h, "write_read", b"\x12", b"\x77", nack=2)
+    await transaction(h, "read", data=b"\xff", nack=0)
+
+
+@cocotb.test()
+async def i2c_stretch_timeout_and_recovery(dut):
+    h = await setup(dut)
+    await transaction(h, "write_read", b"\x7e", b"\x55\x00\xa5", address=0x68,
+                      stretch={1: 37, 9: 13, 19: 77, 31: 93, 46: 5, 56: 29})
+    await stalled(h, idle_sda=True)
+    await stalled(h)
+    await transaction(h, "write", b"\x00", khz=100, stretch={7: 85, 18: 12})
+
+
+@cocotb.test()
+async def i2c_all_read_lengths(dut):
+    from random import Random
+
+    h = await setup(dut)
+    rng = Random(0x12C24)
+    for n in range(1, 9):
+        # The last byte can be 0 or 1, independently of the live RX status.
+        data = bytes(rng.randrange(256) for _ in range(n-1)) + bytes([n & 1])
+        await transaction(h, "write_read", bytes([rng.randrange(256)]), data,
+                          address=rng.randrange(0x08, 0x78),
+                          stretch={28+9*n: rng.randrange(1, 150)})
