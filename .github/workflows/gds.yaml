@@ -19,6 +19,8 @@ jobs:
           pdk: ihp-sg13cmos5l # or ihp-sg13g2
 
       - name: Compare 128-word PPA with 6194070 and check timing and electrical limits
+        # Include failed timing runs that still exported the final reports.
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: python3 tools/imem_report.py runs/wokwi | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

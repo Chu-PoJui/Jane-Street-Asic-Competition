@@ -43,6 +43,14 @@ def report(root, variant):
             or [applied_fanout(d) for d in (gpl, grt)] != [7, 7]
             or any(applied_fanout(sta / c) != 10 for c in REFERENCE)):
         raise ValueError("Expected completed post-GRT repair and applied fanout 7/7 then 10/10/10")
+    timing_on = cfg["RUN_POST_GRT_RESIZER_TIMING"]
+    if timing_on:
+        step, = root.glob("*-openroad-resizertimingpostgrt")
+        if not (step / "state_out.json").is_file():
+            raise ValueError("Missing post-GRT timing repair output")
+        if applied_fanout(step) != 7:
+            raise ValueError("Expected fanout 7 during post-GRT timing repair")
+    violations = {}
     rows = []
     ok = True
     for corner, (name, *base) in REFERENCE.items():
@@ -55,6 +63,11 @@ def report(root, variant):
             if abs(ws - data[i]) > 0.00001:
                 raise ValueError(f"Reconcile metrics.csv with {name} {kind} paths")
             ok &= ws >= 0 and data[i] >= 0 and tns[-1] == 0
+        vio = [num(m[f"timing__{kind}_vio__count__corner:{corner}"]) for kind in ("setup", "hold")]
+        if any(v < 0 or v != int(v) for v in vio):
+            raise ValueError("Invalid timing violation count")
+        violations[name] = tuple(map(int, vio))
+        ok &= not any(vio)
         ok &= not any(counts)
         pairs = [f"{a:.{p}f} → {b:.{p}f}" for a, b, p in zip(base, data, (6, 6, 2, 4))]
         rows.append((name, counts, pairs, tns, pins))
@@ -65,9 +78,24 @@ def report(root, variant):
     if not (cells >= seq and area > 0 and 0 < util < 1 and length > 0):
         raise ValueError("Invalid layout metrics")
     label = {"flat": "3A flat", "banked": "3B banked"}[variant]
+    if timing_on:
+        label = "3C banked" if variant == "banked" else "flat with post-GRT timing repair"
     print(f"## Experiment {label} · 60 MHz timing and electrical checks · {'PASS' if ok else 'FAIL'}\n")
     print(f"[64-word reference 6194070]({RUN}) → 128 words. Clock 16.666 ns. "
           "Fanout limits 7 during repair and 10 at final STA.\n")
+    if timing_on:
+        margin = num(cfg["GRT_RESIZER_SETUP_SLACK_MARGIN"])
+        print(f"Post-GRT timing step completed. Requested setup margin {margin:g} ns. "
+              "Check its log for actual changes.\n")
+    else:
+        print("Post-GRT timing step disabled.\n")
+    print("Setup / hold violation counts by corner — " +
+          ", ".join(f"{name} {su} / {ho}" for name, (su, ho) in violations.items()) + ".\n")
+    if variant == "banked" and timing_on:
+        ss = "nom_slow_1p08V_125C"
+        ws = num(m["timing__setup__ws__corner:" + ss])
+        print("[3B ff90fdd](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50770279360)"
+              f" SS setup −1.319336 ns, 194 violations → {ws:+.6f} ns, {violations['SS'][0]} violations.\n")
     print("| PVT | Fanout / slew / cap | Setup ns | Hold ns | Fmax MHz | Est. power mW | Setup / hold TNS ns |")
     print("|---|---:|---:|---:|---:|---:|---:|")
     for name, counts, pairs, tns, _ in rows:
@@ -82,7 +110,7 @@ def report(root, variant):
         print(f"| {metric} | {old:.{p}f} | {new:.{p}f} | {100*(new/old-1):+.2f}% |")
     for name, _, _, _, pins in rows:
         if pins:
-            print(f"\n{name} fanout issues\n\n```text\n" + "\n".join(pins[:10]) + "\n```")
+            print(f"\n{name} fanout issues\n\n```text\n" + "\n".join(pins) + "\n```")
     print("\nArea uses the stdcell metric. Power is estimated. "
           "Confirm the matching RTL, gate tests, GDS and precheck separately. "
           "The variant label comes from the selected source. Use the matching checkout.")
