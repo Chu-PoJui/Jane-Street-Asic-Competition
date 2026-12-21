@@ -20,6 +20,8 @@
   "CLOCK_PERIOD": 16.666,
   "VERILOG_INCLUDE_DIRS": ["dir::."],
   "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "PNR_SDC_FILE": "dir::fifo8_pnr.sdc",
+  "SIGNOFF_SDC_FILE": "dir::fifo8_signoff.sdc",
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,

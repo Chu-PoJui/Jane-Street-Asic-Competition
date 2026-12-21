@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Compare PinSeq24 FIFO8 with the post-repair baseline ea27ee3. Input: extracted runs/wokwi."""
+"""Test FIFO8 fanout headroom relative to bc99aa4. Input: extracted runs/wokwi."""
 import argparse
 import csv
 import json
@@ -10,13 +10,13 @@ import sys
 from pathlib import Path
 
 TOP = "tt_um_pj_pinseq24"
-# Action 50666066309. Slack in ns, reported Fmax in MHz, power in mW.
+# Action 50692343763. Slack in ns, reported Fmax in MHz, power in mW.
 BASE = {
-    "nom_slow_1p08V_125C": ("SS", 2.828746, 0.638608, 72.27, 7.1635),
-    "nom_typ_1p20V_25C": ("TT", 7.832595, 0.305854, 113.21, 9.0546),
-    "nom_fast_1p32V_m40C": ("FF", 9.164897, 0.116734, 170.57, 11.3183),
+    "nom_slow_1p08V_125C": ("SS", 1.325800, 0.588464, 65.19, 7.658385),
+    "nom_typ_1p20V_25C": ("TT", 6.895581, 0.258552, 102.35, 9.673203),
+    "nom_fast_1p32V_m40C": ("FF", 9.072961, 0.072539, 155.46, 12.07008),
 }
-LINK = "https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50666066309"
+LINK = "https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50692343763"
 
 
 def field(text, pattern, label):
@@ -96,6 +96,16 @@ def layout_stats(gds):
     return count, area * db.dbu ** 2, buffers
 
 
+def applied_fanout(directory):
+    # A configured file may differ from the constraints actually used by STA.
+    path = directory / "resolved.sdc"
+    values = re.findall(r"^\s*set_max_fanout\s+(\S+)\s+\[current_design\]\s*$",
+                        path.read_text(), re.M)
+    if len(values) != 1:
+        raise ValueError(f"Expected a unique design fanout constraint in {path}")
+    return num(values[0])
+
+
 def compare(root):
     cfg = json.loads((root / "resolved.json").read_text())
     if cfg["DESIGN_NAME"] != TOP or cfg["PDK"] != "ihp-sg13cmos5l":
@@ -109,21 +119,27 @@ def compare(root):
     enabled = cfg["RUN_POST_GRT_DESIGN_REPAIR"] is True
     completed = len(list(root.glob("*-openroad-repairdesignpostgrt/state_out.json"))) == 1
     rows = {c: measure(sta / c) for c in BASE}
-    # RTL changes are intentional. Check the actual inputs in the run directory.
+    gpl, = root.glob("*-openroad-repairdesignpostgpl")
+    grt, = root.glob("*-openroad-repairdesignpostgrt")
+    pnr = [applied_fanout(stage) for stage in (gpl, grt)]
+    signoff = [applied_fanout(sta / c) for c in BASE]
     expected = {TOP + ".v", "pinseq_host.sv", "pinseq_fifo8.sv", "pinseq24.sv"}
     source_ok = {Path(f).name for f in cfg["VERILOG_FILES"]} == expected
-    valid = source_ok and enabled and completed and limit == 10 and math.isclose(period, 16.666)
+    valid = (source_ok and enabled and completed and limit == 10 and math.isclose(period, 16.666)
+             and pnr == [7, 7] and signoff == [10, 10, 10])
     clean = all(not any(counts) and min(values[:2]) >= 0 for counts, values, _ in rows.values())
     verdict = ("INCONCLUSIVE" if not valid else
                "TARGET MET" if clean else "TARGET MISSED")
-    print(f"## PinSeq24 FIFO8 timing and electrical checks — {verdict}\n")
-    print(f"[Baseline ea27ee3]({LINK}) → this run. Post-GRT repair enabled = {enabled}, "
-          f"completed = {completed}. Global fanout limit = {limit:g}. Clock = {period:g} ns.\n")
+    print(f"## PinSeq24 Experiment 1B timing and electrical checks — {verdict}\n")
+    print(f"[FIFO8 baseline bc99aa4]({LINK}) → this run. Post-GRT repair enabled = {enabled}, "
+          f"completed = {completed}. Default SDC fanout = {limit:g}. Clock = {period:g} ns.\n")
+    print(f"Applied design fanout in post-GPL and post-GRT repair = {pnr}. "
+          f"Signoff SS/TT/FF = {signoff}. Library pin limits still apply.\n")
     if not source_ok:
         print("Unexpected RTL file list. Check VERILOG_FILES in resolved.json.\n")
     if not valid:
-        print("Check the four FIFO8 sources, completed repair, global limit 10 and 16.666 ns clock.\n")
-    print("The baseline had zero fanout, slew and capacitance violations in all three corners.\n")
+        print("Expected FIFO8 RTL, completed repair, PnR fanout 7, signoff design fanout 10 and 16.666 ns.\n")
+    print("FIFO8 had 5 fanout, 0 slew and 0 capacitance violations per corner. The table shows current counts.\n")
     print("| PVT | Fanout / slew / cap violations | Setup ns | Hold ns | Fmax MHz | Est. power mW |")
     print("|---|---:|---:|---:|---:|---:|")
     for c, (counts, values, _) in rows.items():
@@ -132,7 +148,7 @@ def compare(root):
         print("|", name, "|", " / ".join(map(str, counts)), "|", " | ".join(pairs), "|")
     for c, (counts, _, pins) in rows.items():
         if counts[0]:
-            print(f"\n{BASE[c][0]} fanout violations (pin, limit, actual, slack), up to 10")
+            print(f"\n{BASE[c][0]} fanout violations (pin, limit, actual and slack when reported), up to 10")
             print("\n```text\n" + ("\n".join(pins[:10]) or "See checks.rpt") + "\n```")
     print("\nThe target covers these electrical checks and reported slacks only. "
           "Confirm RTL tests, gl_test and precheck separately. Power is a model estimate.\n")
@@ -147,18 +163,18 @@ def compare(root):
     final = root / "final"
     try:
         count, area, buffers = layout_stats(final / "gds" / (TOP + ".gds"))
-        print(f"- Non-fill, non-decap instances: 11911 → {count}")
-        print(f"- Cell boundary area excluding fill and decap (µm²): 224377.8 → {area:.1f}")
-        print(f"- BUF cells including clock buffers: 1806 → {buffers}")
+        print(f"- Non-fill, non-decap instances: 13220 → {count}")
+        print(f"- Cell boundary area excluding fill and decap (µm²): 243880.8 → {area:.1f}")
+        print(f"- BUF cells including clock buffers: 1987 → {buffers}")
     except (ImportError, OSError, RuntimeError, ValueError) as error:
         print(f"- Cell statistics unavailable ({error}).")
     with (final / "metrics.csv").open(encoding="utf-8-sig") as f:
         metrics = {r[0]: r[1] for r in csv.reader(f) if len(r) >= 2}
     if "design__instance__utilization" in metrics:
         util = num(metrics["design__instance__utilization"])
-        print(f"- Reported utilization (%): 18.5717 → {100 * util:.4f}")
+        print(f"- Reported utilization (%): 20.1859 → {100 * util:.4f}")
     if "route__wirelength" in metrics:
-        print(f"- Route wire length (µm): 576663 → {num(metrics['route__wirelength']):.0f}")
+        print(f"- Route wire length (µm): 582532 → {num(metrics['route__wirelength']):.0f}")
     return 0 if valid else 2
 
 
