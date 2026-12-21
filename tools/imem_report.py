@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Compare a finished Tiny Tapeout run against the 6194070 post-route reports."""
+import argparse
+import csv
+import json
+from pathlib import Path
+import sys
+
+from fanout_report import TOP, applied_fanout, measure, num
+from select_imem import TOP_FILE, selected
+
+RUN = "https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50737567878"
+# setup ns, hold ns, clock-report Fmax MHz, estimated power mW
+REFERENCE = {
+    "nom_slow_1p08V_125C": ("SS", 0.335975, 0.618520, 61.24, 7.9290),
+    "nom_typ_1p20V_25C": ("TT", 6.267115, 0.293232, 96.16, 10.0151),
+    "nom_fast_1p32V_m40C": ("FF", 8.912946, 0.101274, 144.63, 12.4991),
+}
+
+
+def report(root, variant):
+    cfg = json.loads((root / "resolved.json").read_text())
+    with (root / "final/metrics.csv").open(encoding="utf-8-sig") as f:
+        m = {r[0]: r[1] for r in csv.reader(f) if len(r) == 2}
+    sta, = root.glob("*-openroad-stapostpnr")
+    gpl, = root.glob("*-openroad-repairdesignpostgpl")
+    grt, = root.glob("*-openroad-repairdesignpostgrt")
+    if {p.parent.name for p in sta.glob("*/checks.rpt")} != set(REFERENCE):
+        raise ValueError("Expected SS, TT and FF nominal RC reports")
+    if cfg["DESIGN_NAME"] != TOP or cfg["PDK"] != "ihp-sg13cmos5l":
+        raise ValueError("Unexpected top or process")
+    files = {Path(f).name for f in cfg["VERILOG_FILES"]}
+    if files != {TOP + ".v", "pinseq_host.sv", "pinseq_fifo8.sv", "pinseq24.sv"}:
+        raise ValueError("Check VERILOG_FILES")
+    seq = num(m["design__instance__count__class:sequential_cell"])
+    if seq < 3072:
+        raise ValueError(f"Only {seq:g} sequential cells. Verify the 128-word FF build and artifact.")
+    if cfg["CLOCK_PORT"] != "clk" or num(cfg["CLOCK_PERIOD"]) != 16.666:
+        raise ValueError("Expected clk at 16.666 ns")
+    if (cfg["RUN_POST_GRT_DESIGN_REPAIR"] is not True or not (grt / "state_out.json").is_file()
+            or num(cfg["MAX_FANOUT_CONSTRAINT"]) != 10
+            or [applied_fanout(d) for d in (gpl, grt)] != [7, 7]
+            or any(applied_fanout(sta / c) != 10 for c in REFERENCE)):
+        raise ValueError("Expected completed post-GRT repair and applied fanout 7/7 then 10/10/10")
+    rows = []
+    ok = True
+    for corner, (name, *base) in REFERENCE.items():
+        counts, data, pins = measure(sta / corner)
+        tns = []
+        for i, kind in enumerate(("setup", "hold")):
+            key = f"timing__{kind}__"
+            ws = num(m[key + "ws__corner:" + corner])
+            tns.append(num(m[key + "tns__corner:" + corner]))
+            if abs(ws - data[i]) > 0.00001:
+                raise ValueError(f"Reconcile metrics.csv with {name} {kind} paths")
+            ok &= ws >= 0 and data[i] >= 0 and tns[-1] == 0
+        ok &= not any(counts)
+        pairs = [f"{a:.{p}f} → {b:.{p}f}" for a, b, p in zip(base, data, (6, 6, 2, 4))]
+        rows.append((name, counts, pairs, tns, pins))
+    cells = num(m["design__instance__count__stdcell"])
+    area = num(m["design__instance__area__stdcell"])
+    util = num(m["design__instance__utilization"])
+    length = num(m["route__wirelength"])
+    if not (cells >= seq and area > 0 and 0 < util < 1 and length > 0):
+        raise ValueError("Invalid layout metrics")
+    label = {"flat": "3A flat", "banked": "3B banked"}[variant]
+    print(f"## Experiment {label} · 60 MHz timing and electrical checks · {'PASS' if ok else 'FAIL'}\n")
+    print(f"[64-word reference 6194070]({RUN}) → 128 words. Clock 16.666 ns. "
+          "Fanout limits 7 during repair and 10 at final STA.\n")
+    print("| PVT | Fanout / slew / cap | Setup ns | Hold ns | Fmax MHz | Est. power mW | Setup / hold TNS ns |")
+    print("|---|---:|---:|---:|---:|---:|---:|")
+    for name, counts, pairs, tns, _ in rows:
+        print("|", name, "|", " / ".join(map(str, counts)), "|", " | ".join(pairs), "|",
+              " / ".join(f"{v:g}" for v in tns), "|")
+    print("\n| Physical metric | 6194070 | This run | Change |\n|---|---:|---:|---:|")
+    for metric, old, new, p in (("Sequential cells", 1970, seq, 0),
+                                 ("Standard cells", 13955, cells, 0),
+                                 ("Standard-cell area (µm²)", 250266, area, 0),
+                                 ("Utilization (%)", 20.7144, 100 * util, 4),
+                                 ("Wire length (µm)", 597899, length, 0)):
+        print(f"| {metric} | {old:.{p}f} | {new:.{p}f} | {100*(new/old-1):+.2f}% |")
+    for name, _, _, _, pins in rows:
+        if pins:
+            print(f"\n{name} fanout issues\n\n```text\n" + "\n".join(pins[:10]) + "\n```")
+    print("\nArea uses the stdcell metric. Power is estimated. "
+          "Confirm the matching RTL, gate tests, GDS and precheck separately. "
+          "The variant label comes from the selected source. Use the matching checkout.")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path, nargs="?", default=Path("runs/wokwi"))
+    parser.add_argument("--variant", choices=("flat", "banked"), help="For an external artifact")
+    args = parser.parse_args()
+    try:
+        sys.exit(report(args.root, args.variant or selected(TOP_FILE.read_text())))
+    except (OSError, KeyError, ValueError, TypeError) as exc:
+        print(f"**Experiment 3 INCONCLUSIVE** — {exc}")
+        sys.exit(2)

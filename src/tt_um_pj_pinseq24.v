@@ -20,7 +20,8 @@ module tt_um_pj_pinseq24 (
     wire clear, load, start, busy, done;
     wire [23:0] instruction, elapsed;
     wire [7:0] tx, rx;
-    wire [5:0] pc;
+    wire [6:0] pc;
+    wire extended;
     wire [3:0] fault;
 
     wire tx_push, tx_pop, tx_ready, tx_valid;
@@ -43,7 +44,7 @@ module tt_um_pj_pinseq24 (
     pinseq_host host (
         .clk(clk), .rst_n(active_nreset),
         .ui_in(ui_in), .uo_out(uo_out),
-        .clear_o(clear), .load_o(load), .word_o(instruction),
+        .clear_o(clear), .load_o(load), .word_o(instruction), .extended_o(extended),
         .start_o(start), .tx_o(tx),
         .tx_push_o(tx_push), .tx_ready_i(tx_ready), .tx_level_i(tx_level),
         .rx_pop_o(rx_pop), .rx_valid_i(rx_valid), .rx_level_i(rx_level),
@@ -52,9 +53,11 @@ module tt_um_pj_pinseq24 (
         .pc_i(pc), .rx_i(rx), .elapsed_i(elapsed)
     );
 
-    pinseq24 core (
+    // 0 = Experiment 3A (flat), 1 = Experiment 3B (two banks).
+    localparam IMEM_BANKED = 1;
+    pinseq24 #(.BANKED(IMEM_BANKED)) core (
         .clk(clk), .rst_n(active_nreset),
-        .clear_i(clear), .load_i(load), .word_i(instruction),
+        .clear_i(clear), .load_i(load), .word_i(instruction), .extended_i(extended),
         .start_i(start), .tx_i(tx),
         .tx_pop_o(tx_pop), .tx_head_i(tx_head), .tx_valid_i(tx_valid),
         .rx_push_o(rx_push), .rx_ready_i(rx_ready),

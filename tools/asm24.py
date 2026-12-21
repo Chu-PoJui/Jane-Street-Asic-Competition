@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 OPS = ["HALT", "PIN", "OUTM", "DIRM", "ODM", "SETIO", "SHOUT", "SHIN", "DELAY", "TMO", "WAIT", "COUNT", "LOOP", "LDI", "BR", "CMPW", "BGEW", "PULL", "PUSH"]
+BGEW_HI = 19  # Keep all 13 immediate bits when branching to words 64..127.
 CONDS = ["AL", "GE", "LT", "EQ", "HI", "LO", "TXNE", "RXSPACE"]
 EVENTS = ["LOW", "HIGH", "RISE", "FALL"]
 CAP = ["NONE", "START", "STOP"]
@@ -78,11 +79,16 @@ def encode(op, args, symbols, depth):
         return base | integer(n, 65535)
     if op == "BGEW":
         n, target = args
-        return base | (integer(n, 8191) << 6) | dest(target)
+        addr = dest(target)
+        if addr >= 64:
+            base = BGEW_HI << 19
+        return base | (integer(n, 8191) << 6) | (addr & 63)
     raise ValueError(op)
 
 
-def assemble(text):
+def assemble(text, *, extended=False):
+    """Default to 64 words. --extended changes assembly only, not the host protocol."""
+    limit = 128 if extended else 64
     ops = []
     labels = {}
     for n, line in enumerate(text.splitlines(), 1):
@@ -95,8 +101,8 @@ def assemble(text):
         fields = s.replace(",", " ").split()
         if fields:
             ops.append((n, fields[0].upper(), fields[1:]))
-    if not 1 <= len(ops) <= 64:
-        raise ValueError("1..64 words required")
+    if not 1 <= len(ops) <= limit:
+        raise ValueError(f"1..{limit} words required")
     image = []
     for n, op, args in ops:
         try:
@@ -110,8 +116,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("source", type=Path)
     ap.add_argument("-o", type=Path)
+    ap.add_argument("--extended", action="store_true",
+                    help="allow 128 words (host must send command 7 data 3 before LOAD)")
     a = ap.parse_args()
-    words = assemble(a.source.read_text(encoding="utf8"))
+    words = assemble(a.source.read_text(encoding="utf8"), extended=a.extended)
     if a.o:
         a.o.write_bytes(b"".join(w.to_bytes(3, "little") for w in words))
     for pc, w in enumerate(words):

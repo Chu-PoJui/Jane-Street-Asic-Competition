@@ -1,6 +1,6 @@
 # PinSeq24 streaming I/O
 
-The host can preload eight TX bytes and collect eight RX bytes per run without servicing the port during the transfer. For longer streams the host can also fill TX and drain RX during execution. The 64-word program store, 24-bit instruction width, chip clock and Tiny Tapeout pinout are unchanged.
+The host can preload eight TX bytes and collect eight RX bytes per run without servicing the port during the transfer. For longer streams the host can also fill TX and drain RX during execution. The 24-bit instruction width, chip clock and Tiny Tapeout pinout are unchanged. Load up to 64 words by default or [enable 128 words](imem128.md).
 
 ## First run
 
@@ -36,10 +36,10 @@ Follow the [REQ/ACK timing](info.md). Set command and data before toggling REQ, 
 | 7 | 2 | Try to pop RX into a stable snapshot. Return 1 on success or 0 if empty. |
 | 6 | 11, 12 | Sample the TX or RX count, 0–8, immediately before the ACK edge. |
 | 6 | 13, 14 | Read the low or high nibble of the most recent successful RX pop. |
-| 6 | 15 | Read the most recent FIFO operation result. |
+| 6 | 15 | Read the latest command 7 result, including a successful extension request. |
 | 0 | 0 | Reselect live status after a FIFO operation or read. |
 
-Each valid command 7 selects page 15. ACK records receipt of the request. The low seven bits indicate whether a byte moved. If TX is full, retry command 7 with data 1 without re-staging, provided no other caller changed the byte. An empty RX pop leaves the snapshot intact. Neither condition sets a sticky host error. A level read is advisory because the core can make progress before the next request.
+Each FIFO request selects page 15. Command 7 with data 3 is reserved for the program memory extension. ACK records receipt of the request. The low seven bits indicate whether a byte moved. If TX is full, retry command 7 with data 1 without re-staging, provided no other caller changed the byte. An empty RX pop leaves the snapshot intact. Neither condition sets a sticky host error. A level read is advisory because the core can make progress before the next request.
 
 START copies the staged byte to the TX shift register for legacy programs. It preserves both queues. RX pages 2 and 3 still expose the live shift register. HALT preserves queued data. A core fault or host error blocks new TX writes, but the host can still drain committed RX bytes. CLEAR flushes both queues and snapshots and invalidates the program. Reset or deselection sampled on a clock edge also clears the state. Keep REQ low across reset and reload after selection.
 
@@ -78,7 +78,7 @@ yowasp-yosys -s formal/fifo8.ys
 bash tools/check_prelayout.sh
 ```
 
-The 15 cocotb tests include the seven original cases. All observations use external ports. New tests exercise invalid encodings, precise faults, a held request, simultaneous operations, pointer wrap, reset, deselection, timeout boundaries, UART framing and full-duplex SPI bursts of 1, 8 and 41 bytes. The 41-byte test uses seed `0x8F1F0`, checks every SCK half-period and compares both data streams to independent byte arrays.
+The first 15 cocotb tests include the seven original cases. All observations use external ports. New tests exercise invalid encodings, precise faults, a held request, simultaneous operations, pointer wrap, reset, deselection, timeout boundaries, UART framing and full-duplex SPI bursts of 1, 8 and 41 bytes. The 41-byte test uses seed `0x8F1F0`, checks every SCK half-period and compares both data streams to independent byte arrays.
 
 The formal check compares one FIFO against a shift-history model after reset or clear. Temporal induction checks occupancy bounds, ready/valid, empty output, order and the contents of each live slot for arbitrary input sequences. Core instruction timing and host handshakes are exercised by simulation.
 

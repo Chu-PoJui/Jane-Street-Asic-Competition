@@ -4,6 +4,7 @@
 
 A programmable 24-bit sequencer for eight bidirectional pins. Two independent 8-byte FIFOs let the host supply TX and drain RX while a protocol program runs.
 
+- [Experiment 3 · 128-word program memory](docs/imem128.md) and [one-load I²C, SPI and UART demo](programs/multiprotocol128.asm)
 - [Tiny Tapeout pinout and first test](docs/info.md)
 - [FIFO instructions, host interface and verification](docs/fifo.md)
 - [UART transmit](programs/uart_tx_fifo.asm), [UART receive](programs/uart_rx_fifo.asm) and [full-duplex SPI mode 0](programs/spi_mode0_fifo.asm)

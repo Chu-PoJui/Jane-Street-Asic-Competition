@@ -7,6 +7,7 @@ module pinseq_host (
     input  wire [7:0] ui_in,
     output wire [7:0] uo_out,
     output wire clear_o, load_o, start_o,
+    output reg extended_o,
     output wire [23:0] word_o,
     output reg  [7:0] tx_o,
     output wire tx_push_o, rx_pop_o,
@@ -15,15 +16,15 @@ module pinseq_host (
     input  wire [7:0] rx_head_i,
     input  wire busy_i, done_i,
     input  wire [3:0] fault_i,
-    input  wire [5:0] pc_i,
+    input  wire [6:0] pc_i,
     input  wire [7:0] rx_i,
     input  wire [23:0] elapsed_i
 );
     localparam [2:0] STATUS=0, LOAD=1, TX_LO=2, TX_HI=3,
                      START=4, CLEAR=5, READ=6, FIFO=7;
-    localparam [3:0] TX_PUSH=1, RX_POP=2;
+    localparam [3:0] TX_PUSH=1, RX_POP=2, EXTEND=3;
     (* async_reg = "true" *) reg req_meta, req_sync;
-    reg ack, host_err;
+    reg ack, host_err, load_seen;
     reg [6:0] payload;
     reg [19:0] staging;
     reg [2:0] count;
@@ -63,6 +64,8 @@ module pinseq_host (
     always @(posedge clk) begin
         if (!rst_n) begin
             ack <= 0;
+            extended_o <= 0;
+            load_seen <= 0;
             staging <= 0;
             count <= 0;
             tx_o <= 0;
@@ -83,6 +86,8 @@ module pinseq_host (
                     if (data == 12) level_snapshot <= rx_level_i;
                 end
                 CLEAR: begin
+                    extended_o <= 0;
+                    load_seen <= 0;
                     staging <= 0;
                     count <= 0;
                     tx_o <= 0;
@@ -92,6 +97,7 @@ module pinseq_host (
                     fifo_ok <= 0;
                 end
                 LOAD: begin
+                    load_seen <= 1;
                     if (!writable) host_err <= 1;
                     else if (count == 5) begin
                         count <= 0;
@@ -108,6 +114,15 @@ module pinseq_host (
                     // Leave a failed RX pop's snapshot intact. Allow draining
                     // committed bytes even after a core fault or host error.
                     case (data)
+                        // Opt in before the first LOAD nibble. Old loaders still
+                        // fault on word 65. Page 15 acknowledges a legal opt-in.
+                        EXTEND: begin
+                            if (writable && !load_seen) begin
+                                extended_o <= 1;
+                                fifo_ok <= 1;
+                                page <= 15;
+                            end else host_err <= 1;
+                        end
                         TX_PUSH: begin
                             fifo_ok <= tx_writable && tx_ready_i;
                             page <= 15;
@@ -129,7 +144,7 @@ module pinseq_host (
     reg [6:0] reply;
     always @* begin
         case (page)
-            1:  reply = {1'b0,pc_i};
+            1:  reply = pc_i;
             2:  reply = {3'b0,rx_i[3:0]};
             3:  reply = {3'b0,rx_i[7:4]};
             4:  reply = {3'b0,elapsed_i[3:0]};

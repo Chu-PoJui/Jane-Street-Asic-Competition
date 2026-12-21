@@ -114,7 +114,7 @@ def generate(mode, address, read=0, khz=400, timeout=60000):
         "HALT RELEASE",
     ])
     source = "\n".join(lines) + "\n"
-    assemble(source)  # Also enforces the physical 64-word limit.
+    assemble(source)  # Also enforces the default 64-word limit.
     return source
 
 

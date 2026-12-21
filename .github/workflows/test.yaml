@@ -25,6 +25,8 @@ jobs:
 
       - name: Run tests
         run: |
+          python3 test/check_imem128.py
+          python3 test/check_i2c_images.py
           cd test
           make clean
           make
