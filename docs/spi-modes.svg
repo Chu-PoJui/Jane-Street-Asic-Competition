@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 928" width="1460" height="928" role="img" aria-labelledby="title desc">
+<title id="title">PinSeq24 SPI modes with one program load</title>
+<desc id="desc">Pin traces from RTL simulation. Each frame sends A5 and receives 3C. Gold dots show the selected sampling edge in each mode. The traces are aligned at chip select assertion.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif}.mono{font-family:Consolas,monospace}</style>
+<rect x="0" y="0" width="1460" height="928" fill="#ffffff" rx="0"/>
+<rect x="0" y="0" width="1460" height="111" fill="#102a43" rx="0"/>
+<text x="36" y="35" font-size="16" fill="#adf3dc" font-weight="700" text-anchor="start" class="sans">PINSEQ24    /    EXPERIMENT 4     •     RTL SIMULATION</text>
+<text x="36" y="82" font-size="37" fill="#fff" font-weight="700" text-anchor="start" class="sans">Four SPI modes, one program load</text>
+<text x="1422" y="36" font-size="19" fill="#ffffff" font-weight="700" text-anchor="end" class="sans">MOSI   0xA5     /     MISO   0x3C     /     MSB first</text>
+<text x="1422" y="80" font-size="20" fill="#cae2f5" font-weight="400" text-anchor="end" class="sans">60 MHz core   •   3.75 MHz SCK   •   8 clocks per half-period</text>
+<text x="36" y="143" font-size="18" fill="#50687b" font-weight="700" text-anchor="start" class="sans">Core clock cycles</text>
+<text x="325" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">0</text>
+<text x="389" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">8</text>
+<text x="453" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">16</text>
+<text x="517" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">24</text>
+<text x="581" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">32</text>
+<text x="645" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">40</text>
+<text x="709" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">48</text>
+<text x="773" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">56</text>
+<text x="837" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">64</text>
+<text x="901" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">72</text>
+<text x="965" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">80</text>
+<text x="1029" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">88</text>
+<text x="1093" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">96</text>
+<text x="1157" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">104</text>
+<text x="1221" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">112</text>
+<text x="1285" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">120</text>
+<text x="1349" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">128</text>
+<text x="1413" y="144" font-size="16" fill="#50687b" font-weight="600" text-anchor="middle" class="mono">136</text>
+<rect x="18" y="160" width="1424" height="163" fill="#f1f6f9" rx="10"/>
+<text x="37" y="199" font-size="27" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Mode 0</text>
+<text x="37" y="231" font-size="17" fill="#50687b" font-weight="600" text-anchor="start" class="sans">CPOL 0    CPHA 0</text>
+<text x="37" y="270" font-size="19" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Rising edge</text>
+<text x="37" y="297" font-size="16" fill="#50687b" font-weight="400" text-anchor="start" class="sans">First sample at 8</text>
+<path d="M325 170L325 313" stroke="#9bafc0" stroke-width="1.5" />
+<path d="M389 170L389 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M453 170L453 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M517 170L517 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M581 170L581 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M645 170L645 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M709 170L709 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M773 170L773 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M837 170L837 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M901 170L901 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M965 170L965 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M1029 170L1029 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M1093 170L1093 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M1157 170L1157 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M1221 170L1221 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M1285 170L1285 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M1349 170L1349 313" stroke="#dce6ef" stroke-width="1" />
+<path d="M1413 170L1413 313" stroke="#9bafc0" stroke-width="1.5" />
+<rect x="385" y="207" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="513" y="207" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="641" y="207" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="769" y="207" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="897" y="207" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1025" y="207" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1153" y="207" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1281" y="207" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<text x="246" y="192" font-size="16" fill="#536b80" font-weight="700" text-anchor="end" class="mono">CS_n</text>
+<path d="M261 177 H325 V195 H1413 V177 H1429" fill="none" stroke="#536b80" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="229" font-size="16" fill="#124a80" font-weight="700" text-anchor="end" class="mono">SCK</text>
+<path d="M261 232 H389 V214 H453 V232 H517 V214 H581 V232 H645 V214 H709 V232 H773 V214 H837 V232 H901 V214 H965 V232 H1029 V214 H1093 V232 H1157 V214 H1221 V232 H1285 V214 H1349 V232 H1429" fill="none" stroke="#124a80" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="266" font-size="16" fill="#007661" font-weight="700" text-anchor="end" class="mono">MOSI</text>
+<path d="M261 269 H365 V251 H493 V269 H621 V251 H749 V269 H1005 V251 H1133 V269 H1261 V251 H1429" fill="none" stroke="#007661" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="303" font-size="16" fill="#783abb" font-weight="700" text-anchor="end" class="mono">MISO</text>
+<path d="M261 306 H589 V288 H1101 V306 H1429" fill="none" stroke="#783abb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="389" cy="223" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="517" cy="223" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="645" cy="223" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="773" cy="223" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="901" cy="223" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1029" cy="223" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1157" cy="223" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1285" cy="223" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<rect x="18" y="334" width="1424" height="163" fill="#f8fafc" rx="10"/>
+<text x="37" y="373" font-size="27" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Mode 1</text>
+<text x="37" y="405" font-size="17" fill="#50687b" font-weight="600" text-anchor="start" class="sans">CPOL 0    CPHA 1</text>
+<text x="37" y="444" font-size="19" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Falling edge</text>
+<text x="37" y="471" font-size="16" fill="#50687b" font-weight="400" text-anchor="start" class="sans">First sample at 16</text>
+<path d="M325 344L325 487" stroke="#9bafc0" stroke-width="1.5" />
+<path d="M389 344L389 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M453 344L453 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M517 344L517 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M581 344L581 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M645 344L645 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M709 344L709 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M773 344L773 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M837 344L837 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M901 344L901 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M965 344L965 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M1029 344L1029 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M1093 344L1093 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M1157 344L1157 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M1221 344L1221 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M1285 344L1285 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M1349 344L1349 487" stroke="#dce6ef" stroke-width="1" />
+<path d="M1413 344L1413 487" stroke="#9bafc0" stroke-width="1.5" />
+<rect x="449" y="381" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="577" y="381" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="705" y="381" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="833" y="381" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="961" y="381" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1089" y="381" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1217" y="381" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1345" y="381" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<text x="246" y="366" font-size="16" fill="#536b80" font-weight="700" text-anchor="end" class="mono">CS_n</text>
+<path d="M261 351 H325 V369 H1413 V351 H1429" fill="none" stroke="#536b80" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="403" font-size="16" fill="#124a80" font-weight="700" text-anchor="end" class="mono">SCK</text>
+<path d="M261 406 H389 V388 H453 V406 H517 V388 H581 V406 H645 V388 H709 V406 H773 V388 H837 V406 H901 V388 H965 V406 H1029 V388 H1093 V406 H1157 V388 H1221 V406 H1285 V388 H1349 V406 H1429" fill="none" stroke="#124a80" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="440" font-size="16" fill="#007661" font-weight="700" text-anchor="end" class="mono">MOSI</text>
+<path d="M261 443 H397 V425 H525 V443 H653 V425 H781 V443 H1037 V425 H1165 V443 H1293 V425 H1429" fill="none" stroke="#007661" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="477" font-size="16" fill="#783abb" font-weight="700" text-anchor="end" class="mono">MISO</text>
+<path d="M261 480 H653 V462 H1165 V480 H1429" fill="none" stroke="#783abb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="453" cy="397" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="581" cy="397" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="709" cy="397" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="837" cy="397" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="965" cy="397" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1093" cy="397" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1221" cy="397" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1349" cy="397" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<rect x="18" y="508" width="1424" height="163" fill="#f1f6f9" rx="10"/>
+<text x="37" y="547" font-size="27" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Mode 2</text>
+<text x="37" y="579" font-size="17" fill="#50687b" font-weight="600" text-anchor="start" class="sans">CPOL 1    CPHA 0</text>
+<text x="37" y="618" font-size="19" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Falling edge</text>
+<text x="37" y="645" font-size="16" fill="#50687b" font-weight="400" text-anchor="start" class="sans">First sample at 8</text>
+<path d="M325 518L325 661" stroke="#9bafc0" stroke-width="1.5" />
+<path d="M389 518L389 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M453 518L453 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M517 518L517 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M581 518L581 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M645 518L645 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M709 518L709 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M773 518L773 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M837 518L837 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M901 518L901 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M965 518L965 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M1029 518L1029 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M1093 518L1093 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M1157 518L1157 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M1221 518L1221 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M1285 518L1285 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M1349 518L1349 661" stroke="#dce6ef" stroke-width="1" />
+<path d="M1413 518L1413 661" stroke="#9bafc0" stroke-width="1.5" />
+<rect x="385" y="555" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="513" y="555" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="641" y="555" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="769" y="555" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="897" y="555" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1025" y="555" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1153" y="555" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1281" y="555" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<text x="246" y="540" font-size="16" fill="#536b80" font-weight="700" text-anchor="end" class="mono">CS_n</text>
+<path d="M261 525 H325 V543 H1413 V525 H1429" fill="none" stroke="#536b80" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="577" font-size="16" fill="#124a80" font-weight="700" text-anchor="end" class="mono">SCK</text>
+<path d="M261 562 H389 V580 H453 V562 H517 V580 H581 V562 H645 V580 H709 V562 H773 V580 H837 V562 H901 V580 H965 V562 H1029 V580 H1093 V562 H1157 V580 H1221 V562 H1285 V580 H1349 V562 H1429" fill="none" stroke="#124a80" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="614" font-size="16" fill="#007661" font-weight="700" text-anchor="end" class="mono">MOSI</text>
+<path d="M261 617 H365 V599 H493 V617 H621 V599 H749 V617 H1005 V599 H1133 V617 H1261 V599 H1429" fill="none" stroke="#007661" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="651" font-size="16" fill="#783abb" font-weight="700" text-anchor="end" class="mono">MISO</text>
+<path d="M261 654 H589 V636 H1101 V654 H1429" fill="none" stroke="#783abb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="389" cy="571" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="517" cy="571" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="645" cy="571" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="773" cy="571" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="901" cy="571" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1029" cy="571" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1157" cy="571" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1285" cy="571" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<rect x="18" y="682" width="1424" height="163" fill="#f8fafc" rx="10"/>
+<text x="37" y="721" font-size="27" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Mode 3</text>
+<text x="37" y="753" font-size="17" fill="#50687b" font-weight="600" text-anchor="start" class="sans">CPOL 1    CPHA 1</text>
+<text x="37" y="792" font-size="19" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Rising edge</text>
+<text x="37" y="819" font-size="16" fill="#50687b" font-weight="400" text-anchor="start" class="sans">First sample at 16</text>
+<path d="M325 692L325 835" stroke="#9bafc0" stroke-width="1.5" />
+<path d="M389 692L389 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M453 692L453 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M517 692L517 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M581 692L581 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M645 692L645 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M709 692L709 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M773 692L773 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M837 692L837 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M901 692L901 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M965 692L965 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M1029 692L1029 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M1093 692L1093 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M1157 692L1157 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M1221 692L1221 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M1285 692L1285 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M1349 692L1349 835" stroke="#dce6ef" stroke-width="1" />
+<path d="M1413 692L1413 835" stroke="#9bafc0" stroke-width="1.5" />
+<rect x="449" y="729" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="577" y="729" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="705" y="729" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="833" y="729" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="961" y="729" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1089" y="729" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1217" y="729" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<rect x="1345" y="729" width="8" height="107" fill="#ffe5ad" rx="3"/>
+<text x="246" y="714" font-size="16" fill="#536b80" font-weight="700" text-anchor="end" class="mono">CS_n</text>
+<path d="M261 699 H325 V717 H1413 V699 H1429" fill="none" stroke="#536b80" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="751" font-size="16" fill="#124a80" font-weight="700" text-anchor="end" class="mono">SCK</text>
+<path d="M261 736 H389 V754 H453 V736 H517 V754 H581 V736 H645 V754 H709 V736 H773 V754 H837 V736 H901 V754 H965 V736 H1029 V754 H1093 V736 H1157 V754 H1221 V736 H1285 V754 H1349 V736 H1429" fill="none" stroke="#124a80" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="788" font-size="16" fill="#007661" font-weight="700" text-anchor="end" class="mono">MOSI</text>
+<path d="M261 791 H397 V773 H525 V791 H653 V773 H781 V791 H1037 V773 H1165 V791 H1293 V773 H1429" fill="none" stroke="#007661" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="825" font-size="16" fill="#783abb" font-weight="700" text-anchor="end" class="mono">MISO</text>
+<path d="M261 828 H653 V810 H1165 V828 H1429" fill="none" stroke="#783abb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="453" cy="745" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="581" cy="745" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="709" cy="745" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="837" cy="745" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="965" cy="745" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1093" cy="745" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1221" cy="745" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="1349" cy="745" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<circle cx="43" cy="882" r="5.6" fill="#ffae29" stroke="#704000" stroke-width="1.5"/>
+<text x="62" y="889" font-size="19" fill="#102a43" font-weight="700" text-anchor="start" class="sans">Sample edge</text>
+<text x="255" y="889" font-size="19" fill="#50687b" font-weight="400" text-anchor="start" class="sans">The four frames are aligned at CS_n falling. CS_n returns high at cycle 136 in every mode.</text>
+<text x="1425" y="889" font-size="18" fill="#102a43" font-weight="700" text-anchor="end" class="mono">H = 8</text>
+</svg>

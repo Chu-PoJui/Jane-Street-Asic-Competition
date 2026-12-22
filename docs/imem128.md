@@ -73,6 +73,6 @@ For an automated comparison with the reference in Git history, run `bash tools/c
 | Legacy behavior | 11 byte-identical example images, all 20 old tests and zero differences in the legacy pad traces |
 | Extended behavior | Five additional tests, including exact cycles at the 63/64 boundary and safe operation at 127 |
 | Physical timing | Tiny Tapeout post-route STA at 16.666 ns. All three corners need nonnegative setup and hold slack, zero setup and hold TNS, and zero max fanout, slew and capacitance violations. |
-| Integration | Same commit passes test, GDS, gl_test and precheck. Confirm 25 tests in both RTL and gate logs. |
+| Integration | Same commit passes test, GDS, gl_test and precheck. Confirm 25 tests in both RTL and gate logs for Experiment 3. With [Experiment 4](spi-modes.md) the suite has 28 tests. |
 
 The GDS job appends a nonblocking report to its summary. Its exit code is 0 for pass, 1 for a missed timing or electrical target and 2 for incomplete or mismatched inputs. A green workflow alone does not settle this experiment. Run `python3 tools/imem_report.py runs/wokwi` from the corresponding source tree to reproduce the table. Compare standard-cell area, utilization, wire length and estimated power under the same flow. Keep timing and safety as hard requirements. Prefer the larger worst-corner setup margin among passing designs, using area and power as tie breakers. A single run measures a particular layout and tool revision.

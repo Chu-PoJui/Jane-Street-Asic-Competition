@@ -16,3 +16,7 @@ test/gate_level_netlist.v
 .venv/
 __pycache__/
 *.pyc
+
+# Generated SPI protocol measurements
+test/output/spi_modes.csv
+test/output/spi_trace.csv
