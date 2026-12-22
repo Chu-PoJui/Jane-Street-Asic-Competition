@@ -32,6 +32,29 @@ def wire_limit(cfg, grt):
     return limit
 
 
+def show_3e(rows, timing_ok, slacks, area, length):
+    """Keep the slew experiment distinct from full electrical signoff."""
+    def status(ok):
+        return "PASS" if ok else "FAIL"
+
+    print("### 3E compared with [3D e625cdbe]"
+          "(https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50883440106)\n")
+    print(f"**Timing {status(timing_ok)}** · "
+          f"**Slew {status(all(c[1] == 0 for _, c, *_ in rows))}** · "
+          f"**Capacitance {status(all(c[2] == 0 for _, c, *_ in rows))}** · "
+          f"**Fanout {status(all(c[0] == 0 for _, c, *_ in rows))}**\n")
+    print("Post-GRT wire-length setting 650 → 400 µm. Counts cover the entire design.\n")
+    print("| Corner | Slew violations | Cap violations | Fanout violations |")
+    print("|---|---:|---:|---:|")
+    for name, (fanout, slew, cap), *_ in rows:
+        old_slew = 2 if name == "SS" else 0
+        print(f"| {name} | {old_slew} → {slew} | 0 → {cap} | 10 → {fanout} |")
+    print(f"\nSS setup +0.375413 → {slacks['SS'][0]:+.6f} ns. "
+          f"FF hold +0.114377 → {slacks['FF'][1]:+.6f} ns.\n")
+    print(f"Standard-cell area {100*(area/429229-1):+.2f}%. "
+          f"Routed wire length {100*(length/1309161-1):+.2f}%.\n")
+
+
 def show_ss_paths(directory, total):
     if not total:
         return
@@ -92,9 +115,11 @@ def report(root, variant):
             raise ValueError("Expected fanout 7 during post-GRT timing repair")
     violations = {}
     rows = []
-    ok = True
+    slacks = {}
+    timing_ok = True
     for corner, (name, *base) in REFERENCE.items():
         counts, data, pins = measure(sta / corner)
+        slacks[name] = data[:2]
         tns = []
         for i, kind in enumerate(("setup", "hold")):
             key = f"timing__{kind}__"
@@ -102,15 +127,15 @@ def report(root, variant):
             tns.append(num(m[key + "tns__corner:" + corner]))
             if abs(ws - data[i]) > 0.00001:
                 raise ValueError(f"Reconcile metrics.csv with {name} {kind} paths")
-            ok &= ws >= 0 and data[i] >= 0 and tns[-1] == 0
+            timing_ok &= ws >= 0 and data[i] >= 0 and tns[-1] == 0
         vio = [num(m[f"timing__{kind}_vio__count__corner:{corner}"]) for kind in ("setup", "hold")]
         if any(v < 0 or v != int(v) for v in vio):
             raise ValueError("Invalid timing violation count")
         violations[name] = tuple(map(int, vio))
-        ok &= not any(vio)
-        ok &= not any(counts)
+        timing_ok &= not any(vio)
         pairs = [f"{a:.{p}f} → {b:.{p}f}" for a, b, p in zip(base, data, (6, 6, 2, 4))]
         rows.append((name, counts, pairs, tns, pins))
+    ok = timing_ok and all(not any(counts) for _, counts, *_ in rows)
     cells = num(m["design__instance__count__stdcell"])
     area = num(m["design__instance__area__stdcell"])
     util = num(m["design__instance__utilization"])
@@ -120,9 +145,18 @@ def report(root, variant):
     label = {"flat": "3A flat", "banked": "3B banked"}[variant]
     if timing_on:
         label = "3C banked" if variant == "banked" else "flat with post-GRT timing repair"
-    if timing_on and limit > 0 and variant == "banked":
-        label = "3D banked"
+    is_3e = timing_on and variant == "banked" and limit == 400
+    if is_3e:
+        if (num(cfg["GRT_RESIZER_SETUP_SLACK_MARGIN"]) != 3.75
+                or num(cfg["GRT_DESIGN_REPAIR_MAX_SLEW_PCT"]) != 10
+                or num(cfg["GRT_DESIGN_REPAIR_MAX_CAP_PCT"]) != 10):
+            raise ValueError("Check 3E setup, slew and capacitance margins against 3D")
+        label = "3E banked"
+    elif timing_on and limit > 0 and variant == "banked":
+        label = "3D banked" if limit == 650 else f"banked ({limit:g} µm)"
     print(f"## Experiment {label} · 60 MHz timing and electrical checks · {'PASS' if ok else 'FAIL'}\n")
+    if is_3e:
+        show_3e(rows, timing_ok, slacks, area, length)
     print(f"[64-word reference 6194070]({RUN}) → 128 words. Clock 16.666 ns. "
           "Fanout limits 7 during repair and 10 at final STA.\n")
     if timing_on:
