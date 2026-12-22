@@ -1,0 +1,68 @@
+<svg viewBox="0 0 1360 816" width="1360" height="816" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
+<title id="title">Which SPI faults can a data check miss?</title>
+<desc id="desc">Of 2472 modeled faults, checking both data directions exposes 1152. Checking timing adds 936. A one-cycle MISO probe reveals the remaining 384 sampling shifts. Counts describe the testbench and modeled inputs.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif}.mono{font-family:Consolas,monospace}</style>
+<rect x="0" y="0" width="1360" height="816" fill="white" rx="0"/>
+<rect x="0" y="0" width="1360" height="119" fill="#102a43" rx="0"/>
+<text x="45" y="36" font-weight="700" font-size="17" fill="#a5f3d6" text-anchor="start" class="plain">PINSEQ24    /    EXPERIMENT 4C     •     RTL SIMULATION</text>
+<text x="45" y="86" font-weight="700" font-size="38" fill="white" text-anchor="start" class="plain">Which SPI faults can a data check miss?</text>
+<text x="1314" y="37" font-weight="400" font-size="19" fill="#c1d8ea" text-anchor="end" class="plain">6 SCK rates    /    4 modes    /    1–8 bytes</text>
+<text x="1314" y="85" font-weight="700" font-size="25" fill="white" text-anchor="end" class="plain">2,472 distinct fault cases</text>
+<text x="46" y="162" font-weight="700" font-size="22" fill="#102a43" text-anchor="start" class="plain">What the testbench checked</text>
+<text x="1108" y="162" font-weight="700" font-size="18" fill="#48627a" text-anchor="end" class="plain">Detected</text>
+<text x="1310" y="162" font-weight="700" font-size="18" fill="#48627a" text-anchor="end" class="plain">Coverage</text>
+<text x="46" y="210" font-weight="600" font-size="21" fill="#102a43" text-anchor="start" class="plain">RX only</text>
+<rect x="397" y="188" width="575" height="25" fill="#e6eef5" rx="5"/>
+<rect x="397" y="188" width="223.3" height="25" fill="#2e587e" rx="5"/>
+<text x="1108" y="210" font-weight="700" font-size="22" fill="#102a43" text-anchor="end" class="mono">960</text>
+<text x="1310" y="210" font-weight="700" font-size="22" fill="#2e587e" text-anchor="end" class="mono">38.83%</text>
+<text x="46" y="264" font-weight="600" font-size="21" fill="#102a43" text-anchor="start" class="plain">MOSI and RX</text>
+<rect x="397" y="242" width="575" height="25" fill="#e6eef5" rx="5"/>
+<rect x="397" y="242" width="267.96" height="25" fill="#3c70aa" rx="5"/>
+<text x="1108" y="264" font-weight="700" font-size="22" fill="#102a43" text-anchor="end" class="mono">1,152</text>
+<text x="1310" y="264" font-weight="700" font-size="22" fill="#3c70aa" text-anchor="end" class="mono">46.60%</text>
+<text x="46" y="318" font-weight="600" font-size="21" fill="#102a43" text-anchor="start" class="plain">Data and pin timing</text>
+<rect x="397" y="296" width="575" height="25" fill="#e6eef5" rx="5"/>
+<rect x="397" y="296" width="485.68" height="25" fill="#137d8a" rx="5"/>
+<text x="1108" y="318" font-weight="700" font-size="22" fill="#102a43" text-anchor="end" class="mono">2,088</text>
+<text x="1310" y="318" font-weight="700" font-size="22" fill="#137d8a" text-anchor="end" class="mono">84.47%</text>
+<text x="46" y="372" font-weight="600" font-size="21" fill="#102a43" text-anchor="start" class="plain">Data, timing and MISO probe</text>
+<rect x="397" y="350" width="575" height="25" fill="#e6eef5" rx="5"/>
+<rect x="397" y="350" width="575.0" height="25" fill="#04705e" rx="5"/>
+<text x="1108" y="372" font-weight="700" font-size="22" fill="#102a43" text-anchor="end" class="mono">2,472</text>
+<text x="1310" y="372" font-weight="700" font-size="22" fill="#04705e" text-anchor="end" class="mono">100.00%</text>
+<text x="46" y="421" font-weight="400" font-size="20" fill="#48627a" text-anchor="start" class="plain">Timing exposed 936 more cases. A one-cycle MISO probe exposed 384 sampling shifts hidden by stable data.</text>
+<rect x="45" y="447" width="1270" height="1" fill="#b4cad8" rx="0"/>
+<text x="46" y="490" font-weight="700" font-size="26" fill="#102a43" text-anchor="start" class="plain">One example from Mode 0</text>
+<text x="1310" y="490" font-weight="500" font-size="19" fill="#48627a" text-anchor="end" class="plain">H = 8    /    2 bytes    /    expected RX 0x3C99</text>
+<rect x="45" y="510" width="1270" height="40" fill="#e8eff6" rx="5"/>
+<text x="61" y="537" font-weight="700" font-size="18" fill="#48627a" text-anchor="start" class="plain">Stimulus</text>
+<text x="654" y="537" font-weight="700" font-size="18" fill="#48627a" text-anchor="end" class="plain">CS low (clocks)</text>
+<text x="912" y="537" font-weight="700" font-size="18" fill="#48627a" text-anchor="end" class="plain">Max half error</text>
+<text x="1080" y="537" font-weight="700" font-size="18" fill="#48627a" text-anchor="end" class="plain">RX</text>
+<text x="1290" y="537" font-weight="700" font-size="18" fill="#48627a" text-anchor="end" class="plain">Detected</text>
+<text x="61" y="582" font-weight="400" font-size="20" fill="#102a43" text-anchor="start" class="plain">Nominal transfer</text>
+<text x="654" y="582" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">264</text>
+<text x="912" y="582" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">0</text>
+<text x="1080" y="582" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">0x3C99</text>
+<text x="1290" y="582" font-weight="700" font-size="20" fill="#48627a" text-anchor="end" class="plain">Control</text>
+<rect x="45" y="597" width="1270" height="42" fill="#f4f8fb" rx="0"/>
+<text x="61" y="625" font-weight="400" font-size="20" fill="#102a43" text-anchor="start" class="plain">One extra clock between bytes</text>
+<text x="654" y="625" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">265</text>
+<text x="912" y="625" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">1</text>
+<text x="1080" y="625" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">0x3C99</text>
+<text x="1290" y="625" font-weight="700" font-size="20" fill="#04705e" text-anchor="end" class="plain">Timing</text>
+<text x="61" y="668" font-weight="400" font-size="20" fill="#102a43" text-anchor="start" class="plain">Late sample, stable MISO</text>
+<text x="654" y="668" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">264</text>
+<text x="912" y="668" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">0</text>
+<text x="1080" y="668" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">0x3C99</text>
+<text x="1290" y="668" font-weight="700" font-size="20" fill="#a05600" text-anchor="end" class="plain">Missed</text>
+<rect x="45" y="683" width="1270" height="42" fill="#f4f8fb" rx="0"/>
+<text x="61" y="711" font-weight="400" font-size="20" fill="#102a43" text-anchor="start" class="plain">Late sample, one-cycle MISO probe</text>
+<text x="654" y="711" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">264</text>
+<text x="912" y="711" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">0</text>
+<text x="1080" y="711" font-weight="500" font-size="20" fill="#102a43" text-anchor="end" class="mono">0xC366</text>
+<text x="1290" y="711" font-weight="700" font-size="20" fill="#04705e" text-anchor="end" class="plain">RX mismatch</text>
+<rect x="45" y="751" width="1270" height="1" fill="#b4cad8" rx="0"/>
+<text x="46" y="788" font-weight="400" font-size="19" fill="#48627a" text-anchor="start" class="plain">These results measure testbench detection for the defined fault set. FIFO fault codes are checked separately.</text>
+</svg>
