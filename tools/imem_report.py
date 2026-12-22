@@ -32,17 +32,65 @@ def wire_limit(cfg, grt):
     return limit
 
 
-def show_3e(rows, timing_ok, slacks, area, length):
-    """Keep the slew experiment distinct from full electrical signoff."""
+def show_status(rows, timing_ok):
     def status(ok):
         return "PASS" if ok else "FAIL"
 
-    print("### 3E compared with [3D e625cdbe]"
-          "(https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50883440106)\n")
     print(f"**Timing {status(timing_ok)}** · "
           f"**Slew {status(all(c[1] == 0 for _, c, *_ in rows))}** · "
           f"**Capacitance {status(all(c[2] == 0 for _, c, *_ in rows))}** · "
           f"**Fanout {status(all(c[0] == 0 for _, c, *_ in rows))}**\n")
+
+
+def cts_distance(root, cfg):
+    """Verify that the CTS command actually received the requested distance."""
+    distance = num(cfg["CTS_DISTANCE_BETWEEN_BUFFERS"])
+    if root.resolve() == TOP_FILE.parents[1] / "runs/wokwi":
+        source = json.loads(TOP_FILE.with_name("config.json").read_text())
+        if distance != num(source.get("CTS_DISTANCE_BETWEEN_BUFFERS", 0)):
+            raise ValueError("Source and resolved CTS distances disagree")
+    if not distance:
+        return 0
+    cts, = root.glob("*-openroad-cts")
+    if (not cfg["RUN_CTS"] or not (cts / "state_out.json").is_file()
+            or applied_fanout(cts) != 7):
+        raise ValueError("Expected completed CTS with fanout constraint 7")
+    log = (cts / "openroad-cts.log").read_text()
+    commands = re.findall(r"^\+ clock_tree_synthesis\b(.*)$", log, re.M)
+    if not commands or any([num(x) for x in re.findall(
+            r"(?:^|\s)-distance_between_buffers\s+(\S+)", cmd)] != [distance] for cmd in commands):
+        raise ValueError("Cannot verify -distance_between_buffers in the CTS log")
+    return distance
+
+
+def show_3f(rows, timing_ok, slacks, area, length, distance):
+    """Count every violation. Use clock-buffer names only for diagnostics."""
+    print("### 3F compared with [3E 8fa7bf5]"
+          "(https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50954297955)\n")
+    show_status(rows, timing_ok)
+    print(f"Verified CTS buffer distance {distance:g} µm. 3E used automatic spacing.\n")
+    print("| Corner | Clock buffer fanout | Other fanout | Slew | Cap |")
+    print("|---|---:|---:|---:|---:|")
+    for name, (fanout, slew, cap), _, _, pins in rows:
+        if len(pins) == fanout:
+            clocks = sum(pin.startswith("clkbuf_") for pin in pins)
+            split = f"8 → {clocks} | 0 → {fanout - clocks}"
+        else:
+            split = f"unknown | {fanout} total (incomplete pin list)"
+        print(f"| {name} | {split} | 0 → {slew} | 0 → {cap} |")
+    print("\nCounts are violating pins per corner. The clock column uses the "
+          "`clkbuf_` prefix. All fanout violations count toward the result.\n")
+    print(f"SS setup +0.486343 → {slacks['SS'][0]:+.6f} ns. "
+          f"FF hold +0.074887 → {slacks['FF'][1]:+.6f} ns.\n")
+    print(f"Standard-cell area {100*(area/433108-1):+.2f}%. "
+          f"Routed wire length {100*(length/1314157-1):+.2f}%.\n")
+
+
+def show_3e(rows, timing_ok, slacks, area, length):
+    """Keep the slew experiment distinct from full electrical signoff."""
+    print("### 3E compared with [3D e625cdbe]"
+          "(https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/50883440106)\n")
+    show_status(rows, timing_ok)
     print("Post-GRT wire-length setting 650 → 400 µm. Counts cover the entire design.\n")
     print("| Corner | Slew violations | Cap violations | Fanout violations |")
     print("|---|---:|---:|---:|")
@@ -145,17 +193,22 @@ def report(root, variant):
     label = {"flat": "3A flat", "banked": "3B banked"}[variant]
     if timing_on:
         label = "3C banked" if variant == "banked" else "flat with post-GRT timing repair"
-    is_3e = timing_on and variant == "banked" and limit == 400
-    if is_3e:
+    distance = cts_distance(root, cfg)
+    at_400 = timing_on and variant == "banked" and limit == 400
+    if distance and (distance != 250 or not at_400):
+        raise ValueError("Expected 3F with 250 µm CTS spacing and 400 µm banked repair")
+    if at_400:
         if (num(cfg["GRT_RESIZER_SETUP_SLACK_MARGIN"]) != 3.75
                 or num(cfg["GRT_DESIGN_REPAIR_MAX_SLEW_PCT"]) != 10
                 or num(cfg["GRT_DESIGN_REPAIR_MAX_CAP_PCT"]) != 10):
-            raise ValueError("Check 3E setup, slew and capacitance margins against 3D")
-        label = "3E banked"
+            raise ValueError("Check setup, slew and capacitance margins against 3D")
+        label = "3F banked" if distance else "3E banked"
     elif timing_on and limit > 0 and variant == "banked":
         label = "3D banked" if limit == 650 else f"banked ({limit:g} µm)"
     print(f"## Experiment {label} · 60 MHz timing and electrical checks · {'PASS' if ok else 'FAIL'}\n")
-    if is_3e:
+    if distance:
+        show_3f(rows, timing_ok, slacks, area, length, distance)
+    elif at_400:
         show_3e(rows, timing_ok, slacks, area, length)
     print(f"[64-word reference 6194070]({RUN}) → 128 words. Clock 16.666 ns. "
           "Fanout limits 7 during repair and 10 at final STA.\n")
