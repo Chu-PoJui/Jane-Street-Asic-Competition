@@ -28,3 +28,6 @@ test/output/responder/
 # Experiment 6 local runner and generated cycle measurements
 test/output/timing24/
 /PinSeq24-Exp6.zip
+
+# Local Experiment 7 package. Generated evidence lives in test/sim_build.
+/PinSeq24-Exp7.zip

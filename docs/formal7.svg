@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 510" role="img" aria-labelledby="title desc">
+<title id="title">PinSeq24 single-pulse witness</title>
+<desc id="desc">For a pulse high for one sample, the sampled fall at F is recognized at F+2. P1 is high from F+5 through F+8. PC returns to 2 after F+10.</desc>
+<rect width="1130" height="510" rx="15" fill="#101d30"/>
+<text x="32" y="36" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#52dfc4">PINSEQ24    /    EXPERIMENT 7                                      COVER WITNESS    •    W = 1 CLOCK</text>
+<text x="32" y="78" font-family="DejaVu Sans, sans-serif" font-size="29" font-weight="700" text-anchor="start" fill="#edf4f9">One sampled pulse, five clocks to the response</text>
+<rect x="638" y="157" width="300" height="264" fill="#15373f"/>
+<path d="M188 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="225" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F−1</text>
+<text x="225" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">2</text>
+<path d="M263 157V421" fill="none" stroke="#ffce79" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="300" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F</text>
+<text x="300" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">2</text>
+<path d="M338 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="375" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+1</text>
+<text x="375" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">2</text>
+<path d="M413 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="450" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+2</text>
+<text x="450" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">3</text>
+<path d="M488 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="525" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+3</text>
+<text x="525" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">4</text>
+<path d="M563 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="600" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+4</text>
+<text x="600" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">5</text>
+<path d="M638 157V421" fill="none" stroke="#52dfc4" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="675" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+5</text>
+<text x="675" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">6</text>
+<path d="M713 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="750" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+6</text>
+<text x="750" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">6</text>
+<path d="M788 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="825" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+7</text>
+<text x="825" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">6</text>
+<path d="M863 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="900" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+8</text>
+<text x="900" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">6</text>
+<path d="M938 157V421" fill="none" stroke="#52dfc4" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="975" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+9</text>
+<text x="975" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">7</text>
+<path d="M1013 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="1050" y="144" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#edf4f9">F+10</text>
+<text x="1050" y="403" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#edf4f9">8</text>
+<path d="M1088 157V421" fill="none" stroke="#344c66" stroke-width="1" stroke-linejoin="round"/>
+<text x="32" y="144" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#edf4f9">Edge</text>
+<text x="32" y="403" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#afc2d7">PC entering</text>
+<text x="32" y="198" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#ffce79">P0 sampled</text>
+<path d="M188 177H263V204H338V204H413V204H488V204H563V204H638V204H713V204H788V204H863V204H938V204H1013V204H1088" fill="none" stroke="#ffce79" stroke-width="3" stroke-linejoin="round"/>
+<text x="32" y="252" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#78baff">Sync P0</text>
+<path d="M188 258H263V231H338V258H413V258H488V258H563V258H638V258H713V258H788V258H863V258H938V258H1013V258H1088" fill="none" stroke="#78baff" stroke-width="3" stroke-linejoin="round"/>
+<text x="32" y="306" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#78baff">Elapsed = 1</text>
+<path d="M188 312H263V312H338V312H413V285H488V285H563V285H638V285H713V285H788V285H863V285H938V285H1013V285H1088" fill="none" stroke="#78baff" stroke-width="3" stroke-linejoin="round"/>
+<text x="32" y="360" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#52dfc4">P1 short</text>
+<path d="M188 366H263V366H338V366H413V366H488V366H563V366H638V339H713V339H788V339H863V339H938V366H1013V366H1088" fill="none" stroke="#52dfc4" stroke-width="3" stroke-linejoin="round"/>
+<path d="M263 119V113H638V119" fill="none" stroke="#ffce79" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="450" y="107" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#ffce79">5 clocks</text>
+<path d="M638 119V113H938V119" fill="none" stroke="#52dfc4" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="788" y="107" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#52dfc4">4 high clocks</text>
+<text x="32" y="457" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#edf4f9">F is the first rising edge that samples P0 low. The core consumes the fall at F+2.</text>
+<text x="32" y="487" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#afc2d7">Each column shows the input and PC at the edge, then registered values after the edge.</text>
+</svg>

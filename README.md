@@ -4,6 +4,7 @@
 
 A programmable 24-bit sequencer for eight bidirectional pins. Two independent 8-byte FIFOs let the host supply TX and drain RX while a protocol program runs.
 
+- [Experiment 7 · Formal verification](docs/formal7.md) · [Properties](formal/exp7) · [Proof runner](tools/run_formal7.py)
 - [Experiment 6 · Timing-aware assembly and static cycle analysis](docs/timing24.md) · [Responder](programs/responder.tasm) · [UART](programs/uart_tx.tasm)
 - [Experiment 5 · Event-driven pulse responder](docs/responder.md) · [16-word program](programs/responder.asm) · [long idle variant](programs/responder_sparse.asm)
 - [Experiment 4C · SPI fault injection and checker coverage](docs/spi-faults.md)
