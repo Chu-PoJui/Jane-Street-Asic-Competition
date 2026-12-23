@@ -1,0 +1,15 @@
+# 8N1. The data period must include the final and taken LOOP cycles.
+.clock 60000000
+.period idle 115200baud start
+.period start 115200baud data
+.period data 115200baud data stop
+.period stop 115200baud done
+.report preload done
+        SETIO 1 1 1
+idle:   DELAY AUTO
+preload: COUNT 8
+start:  PIN 0 0 AUTO
+data:   SHOUT 0 LSB AUTO
+        LOOP data
+stop:   PIN 0 1 AUTO
+done:   HALT HOLD

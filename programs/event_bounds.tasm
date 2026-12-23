@@ -1,0 +1,9 @@
+# Report both kinds of timing. External waits are data-dependent.
+.report begin out
+.check @trigger 3 out
+SETIO 0x02 0x00 1
+begin: PULL WAIT
+trigger: WAIT 0 RISE NONE 1
+DELAY 2
+out: SHOUT 1 LSB 10
+HALT RELEASE

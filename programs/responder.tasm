@@ -1,0 +1,17 @@
+# Use the successful FALL sample as time zero. Align the first OUTM on each path.
+.balance @fall auto short medium long
+TMO 65536
+SETIO 0x0E 0x00 1
+arm:    WAIT 0 RISE START 1
+fall:   WAIT 0 FALL STOP 1
+        BGEW 120 long
+        BGEW 60 medium
+short:  OUTM 0x0E 0x02 4
+        OUTM 0x0E 0x00 1
+        BR AL arm
+medium: OUTM 0x0E 0x04 4
+        OUTM 0x0E 0x00 1
+        BR AL arm
+long:   OUTM 0x0E 0x08 4
+        OUTM 0x0E 0x00 1
+        BR AL arm

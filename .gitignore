@@ -24,3 +24,7 @@ test/output/spi_trace.csv
 # Local Experiment 5 measurements and optional distribution archive
 test/output/responder/
 /PinSeq24-Exp5.zip
+
+# Experiment 6 local runner and generated cycle measurements
+test/output/timing24/
+/PinSeq24-Exp6.zip

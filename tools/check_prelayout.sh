@@ -17,7 +17,7 @@ work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/test"
 cp -R "$root/src" "$root/tools" "$root/programs" "$work/"
-cp "$root/test/"{Makefile,tb.v,test.py,i2c_bus.py,test_imem128.py,test_spi_modes.py,test_responder.py} "$work/test/"
+cp "$root/test/"{Makefile,tb.v,test.py,i2c_bus.py,test_imem128.py,test_spi_modes.py,test_responder.py,check_timing24.py,test_timing24.py} "$work/test/"
 cp "$lib" "$work/test_ihp.lib"
 cd "$work"
 cat > mapped.ys <<'YOSYS'
