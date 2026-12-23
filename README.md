@@ -4,6 +4,7 @@
 
 A programmable 24-bit sequencer for eight bidirectional pins. Two independent 8-byte FIFOs let the host supply TX and drain RX while a protocol program runs.
 
+- [Experiment 5 · Event-driven pulse responder](docs/responder.md) · [16-word program](programs/responder.asm) · [long idle variant](programs/responder_sparse.asm)
 - [Experiment 4C · SPI fault injection and checker coverage](docs/spi-faults.md)
 - [Experiment 4 · SPI modes 0–3 in one load](docs/spi-modes.md) and [79-word SPI program](programs/spi_modes.asm)
 - [Experiment 3 · 128-word program memory](docs/imem128.md) and [one-load I²C, SPI and UART demo](programs/multiprotocol128.asm)
