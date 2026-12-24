@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: Apache-2.0
+# P0 RXD, P1 MOSI, P2 MISO, P3 SCK, P4 CS0_n, P5 CS3_n, P6 TXD, P7 SELECT.
+# All serial fields are LSB first. F is the first clock sampling RXD low.
+# Launch with RX empty and RXD high. On a clean burst the eighth PUSH stops us.
+.clock 60000000
+.check @listen 30 validate
+.check validate 1 listen route
+.check route 5 select0 select3
+.check route 527 finish
+.check select0 6 start0
+.check select3 6 start3
+.check start0 26 bit0
+.check start3 26 bit3
+.period bit0 1000000baud bit0 end0
+.period bit3 1000000baud bit3 end3
+.check bit0 22 sample0
+.check bit3 22 sample3
+.check bit0 30 rise0
+.check bit3 30 rise3
+.check rise0 2 capture0
+.check rise3 2 capture3
+.check rise0 4 lo0 hi0
+.check rise3 4 lo3 hi3
+.check end0 10 finish
+.check end3 10 finish
+.check finish 12 stop
+.check stop 12 good bad
+.check good 2 listen tail
+.check tail 58 full
+.check bad 120 framing
+
+          SETIO 0x7A 0x70 1
+          TMO 1024
+          WAIT 0 HIGH NONE 1
+listen:   WAIT 0 FALL NONE 30
+validate: BR HI 0 listen         # Ignore a line that returned high by F+30.
+route:    BR HI 7 mode3          # Sample P7 at F+31, once per frame.
+
+mode0:    PIN 3 0 4
+select0:  PIN 4 0 6
+start0:   PIN 6 0 25             # TX start at F+44
+          COUNT 8
+bit0:     PIN 3 0 AUTO           # First write keeps SCK low.
+sample0:  BR HI 0 mosi1_0
+          PIN 1 0 1
+          BR AL ready0
+mosi1_0:  PIN 1 1 2
+ready0:   DELAY 5
+rise0:    PIN 3 1 2
+capture0: SHIN 2 LSB 1
+          BR HI 2 hi0
+lo0:      PIN 6 0 1
+          BR AL rest0
+hi0:      PIN 6 1 2
+rest0:    DELAY 23
+          LOOP bit0
+end0:     PIN 3 0 8              # Last falling edge
+          PIN 4 1 1
+          BR AL finish
+
+mode3:    PIN 3 1 4
+select3:  PIN 5 0 6
+start3:   PIN 6 0 25
+          COUNT 8
+bit3:     PIN 3 0 AUTO           # First falling edge launches bit 0.
+sample3:  BR HI 0 mosi1_3
+          PIN 1 0 1
+          BR AL ready3
+mosi1_3:  PIN 1 1 2
+ready3:   DELAY 5
+rise3:    PIN 3 1 2
+capture3: SHIN 2 LSB 1
+          BR HI 2 hi3
+lo3:      PIN 6 0 1
+          BR AL rest3
+hi3:      PIN 6 1 2
+rest3:    DELAY 23
+          LOOP bit3
+end3:     PIN 3 1 8              # SCK already high
+          PIN 5 1 1
+          BR AL finish
+
+finish:   OUTM 0x0A 0 8          # Both CS lines are high. Restore SCK and MOSI.
+          DELAY 4
+stop:     BR LO 0 corrupt        # Check RX stop at F+570. SPI is irreversible.
+          PUSH                   # One MISO receipt per valid frame
+          DELAY 10
+good:     PIN 6 1 1              # TX stop at F+584
+          BR RXSPACE listen
+tail:     DELAY 58
+full:     HALT HOLD              # F+644, preserve idle levels
+corrupt:  DELAY 11
+bad:      PIN 6 0 60             # Forward a bad stop. Suppress the receipt.
+          PIN 6 1 60
+framing:  HALT HOLD              # Distinct PC. Drain earlier receipts and restart.

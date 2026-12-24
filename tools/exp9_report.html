@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinSeq24 · 09 · UART ↔ SPI</title>
+<style>
+:root{color-scheme:dark;--bg:#0a111a;--panel:#101b29;--edge:#26364a;--sub:#9cacc2;--ink:#f2f6fd;--a:#6ae1bf;--b:#84bdff;--g:#ffcc7c;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:1190px;margin:auto;padding:24px 30px}
+header,.line,nav,.controls,.readouts,.tags,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line,.controls{justify-content:space-between}
+header{border-bottom:1px solid var(--edge);padding-bottom:16px}.brand{display:flex;align-items:center;gap:12px;letter-spacing:1.4px;font:600 16px var(--mono)}.brand span,.light,.hint,small,footer{color:var(--sub)}.brand span{font-size:12px;letter-spacing:1px}
+button,select,input{font:inherit;accent-color:var(--a)}button,select{border:1px solid #354861;color:#dae5f5;background:#162437;border-radius:8px;cursor:pointer;padding:6px 12px;font-size:14px;min-height:34px}select{max-width:100%;text-overflow:ellipsis}button:hover,select:hover{border-color:var(--a)}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+#stage{color:var(--a);border:1px solid #214e48;background:#0e2b2b;letter-spacing:.4px;border-radius:30px;padding:4px 12px;font:600 12px/1.6 var(--mono)}
+h1{font:600 clamp(26px,4vw,41px)/1.19 system-ui;margin:23px 0 7px;letter-spacing:-1px}h1 b{color:var(--a);font-weight:500}h1 span{font-size:.68em;letter-spacing:0;font-weight:500;margin-left:12px}p{margin:4px 0 10px}#intro{font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--edge);border-radius:13px;margin:19px 0;background:var(--panel)}
+.stats div{padding:13px 18px}.stats div+div{border-left:1px solid var(--edge)}.stats small{display:block;font-size:13px}.stats b{font:600 23px/1.45 var(--mono)}
+nav{gap:6px;margin:15px 0}nav button{background:transparent;border-color:transparent;color:#b3c3db;font-weight:600}button.active{background:var(--a);color:#09231e;border-color:var(--a)}
+article{background:var(--panel);border:1px solid #2b4056;border-radius:14px;overflow:hidden}
+.controls{padding:15px 18px;gap:8px}#pick{min-width:235px;font:14px var(--mono)}#route{color:var(--b);font:600 14px var(--mono)}#count{font:13px var(--mono);color:var(--sub)}
+.readouts{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--edge);padding:8px 18px 10px;gap:14px}.readouts div{display:flex;gap:5px;justify-content:space-between;align-items:center}.readouts .name{color:#9eb3c9;font-size:13px}.readouts b{font:600 18px var(--mono);color:var(--ink)}.readouts div:nth-child(1) b,.readouts div:nth-child(2) b{color:var(--a)}.readouts div:nth-child(3) b,.readouts div:nth-child(4) b{color:var(--b)}.readouts b.warn{color:var(--g)!important}
+#chart{background:#0b1420;border-block:1px solid var(--edge);padding:0 6px;cursor:crosshair}#plot{display:block;width:100%;height:344px;touch-action:pan-y}
+#scrub{display:flex;align-items:center;gap:12px;padding:10px 17px}#scrub input{min-width:0;flex:1}#scrub button{font:15px var(--mono)}#clock{font:600 15px var(--mono);color:var(--g);min-width:52px}#micro{font:13px var(--mono)}
+.tags{padding:0 17px 14px;gap:6px}.tags button{font-size:12px;padding:4px 10px;min-height:29px}
+aside{margin-top:14px;border-radius:9px;background:#142332;padding:13px 17px;border-left:3px solid var(--a);color:#d3e0ef}aside.warn{border-color:var(--g);background:#28221b;color:#f7e6ca}aside b{display:block;color:var(--a);margin-bottom:4px}aside.warn b{color:var(--g)}
+footer{font-size:13px;margin:14px 0 6px;line-height:1.7}details{margin:12px 0}summary{cursor:pointer;color:#d0dfef;font-weight:600}table{width:100%;text-align:left;border-collapse:collapse;font:13px/1.45 var(--mono);margin:8px 0}td,th{border-bottom:1px solid var(--edge);padding:5px}th{color:#97b1c7}td:last-child{color:var(--a)}
+@media(max-width:840px){main{padding:16px}.readouts{gap:8px}.readouts div{flex-direction:column;gap:1px}.controls{padding:11px 12px}#pick{min-width:180px}.stats div{padding:10px 12px}.stats b{font-size:20px}}
+@media(max-width:620px){main{padding:12px 9px}header{gap:6px;padding-bottom:11px}.brand{gap:7px;font-size:14px}.brand span{font-size:10px}#stage{font-size:10px;padding:2px 8px}.actions{gap:6px}.actions button{min-height:30px;padding:4px 9px}h1{margin:16px 0 6px}h1 span{margin-left:8px;font-size:.59em}.stats{grid-template-columns:repeat(2,1fr);margin:12px 0}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--edge)}.stats b{font-size:19px}.stats small{font-size:12px}nav{gap:3px;margin:9px 0}nav button{font-size:13px;padding:5px 8px}#pick{width:calc(100% - 80px);flex:1;min-width:0}.controls .actions:first-child{width:100%}.controls .actions:last-child{width:100%;justify-content:space-between}#count{display:none}.readouts{padding:8px 4px;gap:1px}.readouts .name{font-size:11px}.readouts b{font-size:15px}#scrub{gap:6px;padding:12px 9px}#scrub button{padding:6px 8px}#micro{font-size:11px}#plot{height:323px}.tags{padding:0 9px 12px}.tags button{padding:5px 8px}aside{font-size:14px;padding:12px}#intro{font-size:14px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true"><path d="M1 18H7V5H16V18H24V5H31" stroke="#6ae1bf" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>PinSeq24 <span>/ EXP 09</span></div><div class="actions"><div id="stage"></div><button id="lang">EN</button></div></header>
+<h1>UART <b>↔</b> SPI<span id="subtitle"></span></h1><p id="intro" class="light"></p>
+<div class="stats" id="stats"></div>
+<nav id="tabs" aria-label="Cases"></nav>
+<article>
+<div class="controls"><div class="actions"><button aria-label="Previous frame" id="prev">‹</button><select id="pick" aria-label="Frame"></select><button aria-label="Next frame" id="next">›</button><span id="count"></span></div><div class="actions"><span id="route"></span><button id="zoom" aria-pressed="false"></button></div></div>
+<div class="readouts" id="readouts"></div>
+<div id="chart"><svg id="plot" role="img" aria-label="PinSeq24 digital waveforms"></svg></div>
+<div id="scrub"><output id="clock"></output><button aria-label="Previous clock" id="back">−</button><input id="slider" aria-label="Cursor in clocks" type="range" min="0" step="1"><button aria-label="Next clock" id="forward">+</button><span class="light" id="micro"></span></div>
+<div class="tags" id="marks"></div>
+</article>
+<aside id="explain" aria-live="polite"></aside>
+<footer><div id="scope"></div><div id="note"></div><details id="proof" hidden><summary id="proofTitle"></summary><table><thead><tr><th>CSV</th><th>Rows</th><th>RTL / GL</th></tr></thead><tbody id="pairs"></tbody></table></details></footer>
+</main>
+<script>
+"use strict";
+const D=__DATA__;
+const $=id=>document.getElementById(id);
+const hex=v=>v===""?"—":"0x"+v.toString(16).toUpperCase().padStart(2,"0");
+const signs=x=>(x>0?"+":"")+x;
+const labels=[["frames","正常交換","Bursts"],["rates","鮑率偏差","Baud drift"],["restart","錯誤復原","Bad stop"],["deadline","逾時邊界","Timeout"],["probes","MISO 取樣","MISO sampling"]];
+let zh=true,group="frames",index=0,zoom=false,at=100,row,events,left,span,margin,area;
+const t=(a,b)=>zh?a:b;
+const txt=(id,v)=>$(id).textContent=v;
+const route=r=>"Mode "+r.mode;
+const pinAt=(clock,pin)=>{let v=0;for(const [n,a,b] of events){if(n>clock)break;v=a|b}return (v>>pin)&1};
+const fmt=r=>group==="rates"?r.rx_ticks+" clk/bit   ·   "+route(r):group==="probes"?route(r)+"  ·  D"+r.probe_bit+"  ·  Δ "+signs(r.probe_offset):r.burst+"  /  "+(r.frame+1)+"  ·  "+route(r)+"  ·  "+hex(r.uart_in);
+function setup(){
+ document.documentElement.lang=zh?"zh-Hant":"en"; txt("lang",zh?"EN":"中文"); txt("stage",D.kind+"   ✓");
+ txt("subtitle",t("全雙工橋接","Full-duplex bridge"));txt("intro",t("每批一次 START，連續交換 8 筆。每筆重新取樣 P7，選擇 SPI 裝置與模式。","One START per eight-frame burst. Each frame samples P7 to select the SPI target and mode."));
+ const n=D.groups.frames.length;
+ $("stats").innerHTML=[[n+" / "+n,t("正常雙向交換","Nominal transfers")],["44 "+t("拍","clocks"),t("回傳起始延遲","Reply start delay")],["0 "+t("拍","clocks"),t("實測延遲範圍差","Latency spread")],["61 / 64",t("指令記憶體用量","Legacy words used")]].map(([v,s])=>'<div><small>'+s+'</small><b>'+v+'</b></div>').join("");
+ $("tabs").replaceChildren();
+ for(const [id,a,b] of labels){const el=document.createElement("button");el.textContent=t(a,b);el.dataset.id=id;el.onclick=()=>{group=id; index=({probes:2,restart:1})[id]||0;zoom=id==="probes";choose(true)};$("tabs").appendChild(el)}
+ txt("scope",t("F 為第一次取樣到 RXD 低電位的上升緣。橫軸為核心時脈，模擬每拍 16,666 ps。點選波形或拖移游標讀值。","F is the first rising edge sampling RXD low. The simulator uses 16,666 ps per clock. Click a trace or move the cursor to read the pins."));
+ txt("note",D.note);
+ if(D.pairs){$("proof").hidden=false;txt("proofTitle",t("比對明細 · 11 份 CSV","Comparison · 11 CSV files"));$("pairs").innerHTML=D.pairs.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[4]+'</td></tr>').join("")}
+ choose(false);
+}
+function choose(reset){
+ const rows=D.groups[group]; row=rows[index];events=D.traces[row.burst+"/"+row.frame];
+ for(const b of $("tabs").children){const hit=b.dataset.id===group;b.classList.toggle("active",hit);b.setAttribute("aria-pressed",hit)}
+ $("pick").replaceChildren(...rows.map((r,i)=>new Option(fmt(r),i)));$("pick").selectedIndex=index;
+ $("prev").disabled=index===0;$("next").disabled=index===rows.length-1;
+ txt("count",(index+1)+" / "+rows.length);txt("route",route(row)+"  ·  CS"+row.mode+"  ·  LSB");
+ const bad=!row.input_stop,split=row.rx_fifo!==""&&row.rx_fifo!==row.uart_out,drift=row.uart_in!==row.spi_out;
+ $("readouts").innerHTML=[["UART RX",row.uart_in],["MOSI",row.spi_out,drift],["MISO*",row.target_byte],["UART TX",row.uart_out,row.uart_out!==row.target_byte],["RX FIFO",row.rx_fifo,split||bad]].map(([k,v,w])=>'<div><span class="name">'+k+'</span><b class="'+(w?"warn":"")+'">'+hex(v)+'</b></div>').join("");
+ const edge=100+60*(row.probe_bit||0);
+ let title="",note="";
+ if(group==="probes"){
+  title=t("MISO 取樣差一拍","Two MISO samples, one clock apart");
+  note=t("D"+row.probe_bit+" 在 SCK 上升緣相對第 "+signs(row.probe_offset)+" 拍翻轉。FIFO 採用 F+"+edge+" 的電位，UART 採用 F+"+(edge+1)+" 的電位。","D"+row.probe_bit+" toggles at offset "+signs(row.probe_offset)+" from SCK rise. FIFO uses F+"+edge+" and UART uses F+"+(edge+1)+". ");
+  note+=split?t("兩份結果相差一個 bit，符合注入預期。","The one-bit discrepancy is expected."):t("兩次取樣結果相同。","Both samples agree.");
+ }else if(group==="rates"){
+  title=t("固定取樣點，改變傳送速率","Fixed receiver, variable sender");
+  note=t("每個 bit 為 "+row.rx_ticks+" 拍。","The source holds each bit for "+row.rx_ticks+" clocks. ");
+  note+=bad?t("停止位取樣落在最後一個資料位，FIFO 不入列。","The stop sample lands on data bit 7. No FIFO entry."):drift?t("停止位通過，但資料被誤讀。這組測試刻意重現無警報的錯誤。","The stop passes despite corrupted data. This is a deliberate silent-error case."):t("這個 0x55 案例解碼正確，不能據此推定所有鮑率的容許範圍。","This 0x55 case is correct. The sweep is specific to this waveform.");
+ }else if(group==="restart"){
+  title=bad?t("壞掉的停止位無法撤回 SPI 寫入","A bad stop cannot undo SPI traffic"):t("復原前後的有效資料","Valid data before or after recovery");
+  note=bad?t("F+558 已釋放 CS。F+570 才讀到錯誤的停止位。程式在 TX 輸出錯誤停止位，保留前一筆 FIFO，於 PC 60 停止。","CS rises at F+558. RX stop is low at F+570. TX sends a low stop, prior receipts survive and PC 60 halts."):t("讀走先前的 FIFO 資料後，主機重送 START 即可沿用同一份程式。","Drain previous receipts and send START again. The program stays loaded.");
+ }else if(group==="deadline"){
+  title=t("最後一次合法取樣","The last eligible sample");
+  note=t("相對於 START 的第 1026 拍才出現輸入時，核心在第 1027 拍以 fault 4 釋放腳位。畫面顯示 CLEAR 及重載後的 8 筆交易，第一筆於第 1025 拍開始。","An input at START+1026 causes fault 4 at +1027 and releases the pins. Here are eight frames after CLEAR and reload, with first input at +1025.");
+ }else{
+  title=t("同一份程式，每筆重新選擇裝置","One image, a fresh route per frame");
+  note=t("在 F+31 決定裝置。測試刻意讓 P7 在下一拍反轉。F+38 選中 CS"+row.mode+"，F+44 開始 UART 回傳，F+100 首次取樣 SPI 資料。","The route is sampled at F+31. P7 flips one clock later. CS"+row.mode+" asserts at F+38, the UART reply starts at F+44 and the first SPI sample is at F+100.");
+ }
+ $("explain").classList.toggle("warn",split||bad||drift);$("explain").innerHTML="<b>"+title+"</b>"+note;
+ txt("note",t("* MISO 為目標預設回覆，波形含注入的變化。","* MISO is the planned reply. Traces include injected changes. ")+D.note);
+ $("slider").max=row.cycles-1;
+ const points=group==="probes"?[["SCK",edge],["FIFO",edge],["TX",edge+1],["TXD",edge+4]]:[["P7",31],["CS ↓",38],["TX ↓",44],["SCK ↑",100],["CS ↑",558],["Stop",570]];
+ $("marks").replaceChildren();
+ for(const [label,n] of points){const b=document.createElement("button");b.textContent=label+" +"+n;b.onclick=()=>go(n);$("marks").appendChild(b)}
+ go(reset?(group==="probes"?edge+1:bad?570:group==="rates"?510:100):at);
+}
+function go(n){
+ at=Math.max(0,Math.min(row.cycles-1,n));$("slider").value=at;
+ txt("clock","F+"+at);txt("micro",(at*16666/1e6).toFixed(3)+" µs");$("back").disabled=!at;$("forward").disabled=at===row.cycles-1;
+ txt("zoom",zoom?t("全畫面","Full frame"):t("放大 32 拍","Zoom 32 clocks"));$("zoom").setAttribute("aria-pressed",zoom);
+ paint();
+}
+function paint(){
+ const svg=$("plot"),w=svg.clientWidth,h=svg.clientHeight;if(!w)return;
+ const tight=w<620, top=31, step=(h-top-24)/8,amp=step*.48;
+ margin=tight?77:115;area=w-margin-19;span=zoom?32:row.cycles;
+ left=zoom?Math.max(0,Math.min(row.cycles-span,at-16)):0;
+ const right=left+span,x=n=>margin+area*(n-left)/span;
+ const size=tight?10:12;
+ const text=(xx,yy,s,c="#93a8c3",a="start",sz=size)=>'<text x="'+xx+'" y="'+yy+'" font-size="'+sz+'" fill="'+c+'" text-anchor="'+a+'">'+s+'</text>';
+ const line=(xx,c,dash="")=>'<path d="M'+xx+' '+top+' V'+(h-24)+'" stroke="'+c+'" stroke-width="1" stroke-dasharray="'+dash+'"/>';
+ let s='<g font-family="ui-monospace,Consolas,monospace">';
+ for(let i=0;i<8;i+=2)s+='<rect x="0" y="'+(top+i*step)+'" width="'+w+'" height="'+step+'" fill="#101e2d"/>';
+ const stride=zoom?(tight?8:4):(tight?120:60);
+ for(let i=Math.ceil(left/stride)*stride;i<right;i+=stride){
+  s+=line(x(i),"#24354a")+text(x(i),h-7,i,undefined,"middle");
+ }
+ for(let i=0;i<8;i++){
+  const n=100+60*i;
+  if(n>=left && n<right){
+   s+=line(x(n),"#537785","3 4");
+   if(n+1<right && zoom)s+=line(x(n+1),"#80b5ee","2 3");
+  }
+ }
+ const lanes=[["SEL",7,"#bba5ef"],["RXD",0,"#6ae1bf"],["CS0_n",4,"#c1cfe2"],["CS3_n",5,"#c1cfe2"],["SCK",3,"#f9c777"],["MOSI",1,"#6ae1bf"],["MISO",2,"#83bcff"],["TXD",6,"#83bcff"]];
+ lanes.forEach(([name,p,c],i)=>{
+  const mid=top+step*(i+.5),y=v=>mid+amp*(.5-v);
+  let value=pinAt(left,p),d="M"+x(left)+" "+y(value);
+  for(const [n,a,b] of events){
+   if(n<=left||n>=right)continue;
+   const v=((a|b)>>p)&1;
+   if(v!==value){d+=" H"+x(n)+" V"+y(v);value=v}
+  }
+  d+=" H"+x(right);
+  s+=text(5,mid+4,(tight?"":"P"+p+" ")+name,c)+text(margin-12,mid+4,pinAt(at,p),"#ffcf87","end");
+  s+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(tight?1.6:2)+'" stroke-linejoin="round"/>';
+ });
+ const xx=x(at);s+=line(xx,"#ffbe62");
+ s+=text(Math.min(w-28,Math.max(margin+14,xx)),19,"F+"+at,"#ffd698","middle",12);
+ if(!tight)s+=text(6,19,t("腳位","PORT"),"#94a9c3")+text(6,h-7,t("拍數","CLOCK"));
+ svg.innerHTML=s+"</g>";
+}
+$("prev").onclick=()=>{index--;choose(true)};$("next").onclick=()=>{index++;choose(true)};
+$("pick").onchange=e=>{index=+e.target.value;choose(true)};
+$("slider").oninput=e=>go(+e.target.value);
+$("back").onclick=()=>go(at-1);$("forward").onclick=()=>go(at+1);
+$("lang").onclick=()=>{zh=!zh;setup()};
+$("zoom").onclick=()=>{zoom=!zoom;go(at)};
+$("plot").onclick=e=>{const p=(e.clientX-$("plot").getBoundingClientRect().left-margin)/area;if(p>=0&&p<=1)go(Math.round(left+p*span))};
+window.addEventListener("resize",paint);
+setup();
+</script></body></html>

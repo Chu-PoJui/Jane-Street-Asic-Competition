@@ -38,3 +38,7 @@ test/output/ws2812/
 test/output/onewire/
 test/output/jtag/
 test/output/custom/
+
+# Experiment 9 package and bridge measurements
+/PinSeq24-Exp9.zip
+test/output/bridge/
