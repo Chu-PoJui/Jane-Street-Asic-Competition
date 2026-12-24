@@ -42,3 +42,6 @@ test/output/custom/
 # Experiment 9 package and bridge measurements
 /PinSeq24-Exp9.zip
 test/output/bridge/
+
+# Local experiment archive
+/PinSeq24-Exp10.zip

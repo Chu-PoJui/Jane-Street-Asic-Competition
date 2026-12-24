@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PinSeq24 · UART sampling and autobaud</title>
+<style>
+:root{--ink:#172c39;--slate:#49616e;--paper:#f2f5f5;--edge:#d3dfe0;--deep:#0c2430;--teal:#06776e;--rust:#ae401f;font:15px/1.55 system-ui,'Noto Sans CJK TC',sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}main,header>div{max-width:1160px;margin:auto;padding:0 24px}header{background:var(--deep);color:#fcfffe;padding:28px 0 36px;border-top:4px solid #12b09e}
+.flex,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{justify-content:space-between}.micro,small{font:600 12px/1.55 ui-monospace,monospace;letter-spacing:.05em}
+header .micro{color:#8de7d6}header p{color:#bdcfd8;margin:6px 0 0}h1{font-size:clamp(25px,3.6vw,40px);margin:9px 0 0;line-height:1.26;letter-spacing:-.025em}h2{font-size:21px;margin:0}h3{margin:0 0 10px}p{margin:8px 0 12px}button,select{background:white;color:inherit;border:1px solid #bdcecf;font:inherit;border-radius:7px;padding:6px 12px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:var(--teal)}button.on{background:var(--teal);color:white;border-color:var(--teal)}.section{background:white;border:1px solid var(--edge);border-radius:14px;padding:20px 22px;margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}.stats>div{padding:12px 15px;border-left:3px solid #0b9286;background:white;border-radius:4px}.stats b{display:block;font-size:clamp(21px,2.5vw,29px);letter-spacing:-.03em}.stats span,.note{color:var(--slate);font-size:13px}
+#scope{background:var(--deep);border-color:var(--deep);color:white}#scope p,.scopeNote{color:#c5d7df;font-size:14px}#scope button,#scope select{background:#153845;color:white;border-color:#496574}#scope .on{background:#11645f;border-color:#57dec8}
+#scope .micro{color:#84dbd1}.read{display:flex;gap:10px 24px;flex-wrap:wrap;font-family:ui-monospace,monospace;padding:11px 0;color:#b8d1da}#scope .good{color:#7fead1}.bad{color:#ffad87}.read b{color:#fff}.chart{position:relative;overflow:hidden}canvas{display:block;width:100%;height:250px;cursor:crosshair;touch-action:pan-y}
+#slider{flex:1;min-width:40px;accent-color:#62dcc6}#clock{min-width:64px;text-align:right;font-family:monospace}.pair{display:grid;grid-template-columns:1.08fr 1fr;gap:24px}.pair>div{min-width:0}.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}th,td{padding:8px;text-align:right;border-bottom:1px solid #e5ebec}th{text-align:right;color:var(--slate);font-size:12px;font-weight:600}th:first-child,td:first-child{text-align:left}tbody tr.chosen{background:#e0f6f1;color:#075954;font-weight:600}tr:last-child td{border-bottom:none}.link{font:bold 13px monospace;padding:3px 7px;background:transparent}.callout{margin-top:16px;padding:12px 15px;background:#ecf6f3;border-left:3px solid var(--teal);font-size:14px}
+#heat{display:grid;grid-template-columns:32px repeat(13,minmax(16px,1fr));gap:3px;text-align:center;font:12px/29px monospace}#heat span{border-radius:3px}#heat .miss{color:white;background:#ac4127}#heat .safe{color:#006a61;background:#dbf3ed}.tag{color:var(--teal);font-weight:650}#rates td{padding:5px 8px}footer{color:var(--slate);font-size:13px;margin:20px 0 44px}summary{cursor:pointer}a{color:var(--teal)}.pill{font-size:13px;color:#72e3c7}
+@media(max-width:780px){.pair{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main,header>div{padding:0 12px}.section{padding:15px 12px}.stats>div{padding:9px}#heat{font-size:10px;grid-template-columns:26px repeat(13,minmax(0,1fr));gap:2px}td,th{padding:6px}button,select{font-size:13px;padding:6px 8px}#scope select{max-width:100%}.read{gap:6px 12px;font-size:13px}.bar{gap:8px}#rates td{padding:4px 6px}h2{font-size:18px}}
+
+.train{background:#edf5f4;padding:13px 16px;margin:12px 0;border-radius:9px}
+.train input{width:100%;accent-color:#06776e}.train canvas{height:102px;cursor:default}
+.train strong{color:#00685d}.train output{font:600 14px monospace}
+</style>
+<header><div><div class="bar"><span class="micro">PINSEQ24　/　EXPERIMENTS 10B · 10C · 10D</span><span id="verified" class="pill"></span></div>
+<h1>UART 取樣與自動速率辨識</h1><p>同一份 RTL，六種取樣排程。以 SPI Mode 0 與 Mode 3 觀察每一個位元。</p></div></header>
+<main>
+<div class="stats"><div><b>19,968</b><span>10B 配對測試的總幀數</span></div><div><b>115 / 128</b><span>10C 程式使用的指令位置</span></div><div><b>9 種</b><span>晶片辨識的整數 bit 週期</span></div><div><b id="clockCount">—</b><span>10D 逐拍比對的週期數</span></div></div>
+<section id="scope" class="section">
+<div class="bar"><h2>腳位波形</h2><div class="micro" id="traceType"></div></div>
+<p>點波形或拖曳游標查看腳位。在 B0 到 B5 間切換可比較同一筆輸入。F 是第一次讀到 payload 起始低電位的時脈邊緣。</p>
+<div class="flex"><button id="demo1">擋下毛刺</button><button id="demo2">雙毛刺反例</button><button id="demo3">自動速率 64</button><button id="demo4">停止位錯誤</button></div>
+<div class="flex" style="margin-top:10px"><select id="run" aria-label="測試版本"></select><select id="frame" aria-label="選擇資料幀"></select><button id="zoom"></button><button id="tap">跳到取樣點</button></div>
+<div class="read" id="numbers"></div>
+<div class="chart"><canvas id="wave" aria-label="UART 與 SPI 量測波形"></canvas></div>
+<div class="flex"><button id="prev" aria-label="前一拍">−1</button><input type="range" min="0" id="slider" aria-label="時脈游標"><button id="next" aria-label="後一拍">+1</button><b id="clock"></b></div>
+<p id="detail"></p><div class="scopeNote" id="explain"></div></section>
+<section class="section"><div class="bar"><h2>10B　取樣點要隔幾拍？</h2><label class="note">最小 MOSI 提前量　<select id="budget" aria-label="最小 MOSI 提前量"></select></label></div>
+<p class="note">每版 32 筆無干擾、2,496 筆單一毛刺、800 筆雙毛刺。靜默錯誤表示傳給 SPI 的資料有誤，但停止位檢查通過。</p>
+<div class="pair"><div class="scroll"><table><thead><tr><th>程式</th><th>words</th><th>提前量</th><th>單毛刺錯誤</th><th>雙毛刺錯誤</th></tr></thead><tbody id="results"></tbody></table></div>
+<div><div class="bar"><b id="heatname"></b><small>每格 32 筆</small></div><p class="note">橫軸為相對 bit 中心的起點，縱軸為持續拍數。點左表的程式名稱可切換。</p><div id="heat"></div><p class="note">綠色 0 表示該格全部正確。紅色數字為靜默錯誤筆數。</p></div></div>
+<div id="recommend" class="callout"></div></section>
+<section class="section"><h2>10C　以 0x55 訓練同一份程式</h2>
+<p>從起始下降緣到停止位上升緣量測九段時間。晶片將總拍數除以九的四捨五入結果，透過分支選擇對應的時序。點選週期即可查看實際幀。</p>
+<div class="train">
+<div class="bar"><strong>訓練波形　RXD · 0x55</strong><span class="note">取自完整 RTL 紀錄　/　81 組量測</span></div>
+<canvas id="syncPlot" aria-label="訓練位元的實際 RXD 邊緣時間"></canvas>
+<div class="bar"><label for="span">九段總拍數 <output id="spanN"></output></label><output id="mapped"></output></div>
+<input type="range" min="500" max="580" value="540" id="span">
+<div class="bar"><span class="note">500</span><span id="trainNote" class="note"></span><span class="note">580</span></div>
+</div>
+<div class="scroll"><table><thead><tr><th>每 bit 拍數</th><th>名目 baud</th><th>SCK 低 / 高</th><th>回覆開始</th><th>首次上升</th><th>正確 / 無干擾</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p class="note">各速率有 512 筆涵蓋全部 byte 的測試、64 筆訓練邊界測試和 8 筆正常傳輸。另有 30 筆用於故障與復原測試，含錯誤停止位與刻意擾動。每次 START 要先送同步碼，傳送端在這一批內維持速率。</p></section>
+<section class="section"><h2>10D　RTL 與功能閘級比對</h2>
+<p id="gateNote"></p><details><summary>查看各組取樣數及差異</summary><div class="scroll"><table><thead><tr><th>測試組</th><th>幀</th><th>時脈週期</th><th>差異</th><th>資料摘要前綴</th></tr></thead><tbody id="gate"></tbody></table></div></details></section>
+<footer>PinSeq24 • 60 MHz 名目基準，數位模擬時脈為 16,666 ps。此處的提前量是排程間隔，實際 I/O 時序還受 pad 與外部負載影響。指定毛刺矩陣的錯誤比例無法直接當作實際位元錯誤率。網表來自 <a href="https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/51377472504">Exp 7 / 0df833b</a>。不含 SDF 延遲或板上量測。</footer>
+</main>
+<script>
+const data=__RECORDS__;
+const $=id=>document.getElementById(id),fmt=x=>Number(x).toLocaleString('en-US'),hex=n=>'0x'+Number(n).toString(16).toUpperCase().padStart(2,'0'),name=d=>+d?'MV-'+d:'Single';
+const gateOK=data.gates.length===9&&data.gates.every(r=>+r.differences===0),cycles=data.gates.reduce((a,b)=>a+ +b.cycles,0);
+$('verified').textContent=gateOK?'RTL ↔ GL　逐拍一致':'僅預覽 RTL';
+$('clockCount').textContent=gateOK?fmt(cycles):'—';
+$('gateNote').textContent=gateOK?'九組代表性測試共 294 筆，包含載入、訓練、傳輸、逾時及 FIFO 讀回。每拍比對輸入、輸出、方向、啟用和重置信號，全部相同。上方用一條波形顯示相同的數位結果。':'預覽畫面尚未匯入完整閘級結果。';
+$('gate').innerHTML=data.gates.map(r=>'<tr><td>'+r.run+'</td><td>'+r.frames+'</td><td>'+fmt(r.cycles)+'</td><td>'+r.differences+'</td><td>'+r.sha256.slice(0,16)+'</td></tr>').join('');
+let hd=3;
+for(let n=2;n<=7;n++)$('budget').add(new Option(n+' 拍',n));$('budget').value=4;
+function table(){
+ let pick=data.sampling.filter(r=>+r.lead>=+$('budget').value).sort((a,b)=>a.single-b.single)[0];
+ $('results').innerHTML=data.sampling.map(r=>'<tr class="'+(+r.d===hd?'chosen':'')+'"><td><button class="link" data-d="'+r.d+'">'+name(r.d)+'</button></td><td>'+r.words+'</td><td>'+r.lead+'</td><td>'+r.single+'</td><td>'+r.split+'</td></tr>').join('');
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{hd=+b.dataset.d;table()});
+ $('recommend').textContent='要求至少 '+$('budget').value+' 拍提前量時，單毛刺錯誤最少的是 '+name(pick.d)+'，共 '+pick.single+' / 2,496 筆。'+(+pick.d?'兩個脈衝分別擊中外側點時，仍可能誤判。':'此條件下只有單點取樣可用。')+' 10C 固定採用 MV-3，調整此選項只改變選擇條件。';
+ $('heatname').textContent=name(hd)+'　單一毛刺';
+ let ht='<span></span>';for(let j=-6;j<=6;j++)ht+='<span>'+(j>0?'+':'')+j+'</span>';
+ data.heat['B'+hd].forEach((row,i)=>{ht+='<span>'+(i+1)+'</span>';row.forEach(v=>ht+='<span class="'+(v?'miss':'safe')+'">'+v+'</span>')});$('heat').innerHTML=ht
+}
+$('budget').onchange=()=>{hd=7-+$('budget').value;table()};table();
+$('rates').innerHTML=data.auto.map(r=>'<tr><td><button class="link" data-w="'+r.w+'">'+r.w+'</button></td><td>'+fmt(r.baud)+'</td><td>'+r.low+' / '+r.high+'</td><td>F+'+r.tx+'</td><td>F+'+r.rise+'</td><td class="tag">'+(r.frames-r.errors)+' / '+r.frames+'</td></tr>').join('');
+for(const key of Object.keys(data.traces))$('run').add(new Option(key+' · '+(key[0]==='B'?name(key[1]):'Auto '+[56,59,62].map(n=>n+ +key[1]).join('/')),key));
+let r,trace,cursor,zoom=true,begin=0,end=0,center,unit,lx;
+const cv=$('wave'),ctx=cv.getContext('2d'),sigs=[['RXD',1,0],['MOSI',2,1],['SCK',2,3],['CS0_n',2,4],['CS3_n',2,5],['MISO',1,2],['TXD',2,6]];
+function val(t,b,p){let cur=trace[0];for(let z of trace){if(z[0]>t)break;cur=z}return cur[b]>>p&1}
+function select(k,i,close=true){
+ $('run').value=k;$('frame').innerHTML='';data.traces[k].forEach(([q],j)=>$('frame').add(new Option(q.case+' · M'+q.mode+' · '+hex(q.uart_in)+(+q.silent?' ×':+q.bad_stop?' !':''),j)));$('frame').value=i;zoom=close;show()
+}
+function show(){
+ [r,trace]=data.traces[$('run').value][+$('frame').value];center=+r.period+Math.floor(r.period/2)+r.bit*r.period;
+ $('slider').max=r.clocks-1;cursor=center;
+ $('traceType').textContent=($('run').value[0]==='C'?'Auto / MV-3':name(r.spacing))+'　·　Mode '+r.mode+'　·　W = '+r.period;
+ $('numbers').innerHTML=' <span>UART IN <b>'+hex(r.uart_in)+'</b></span><span>SPI OUT <b>'+hex(r.spi_out)+'</b></span><span>TX <b>'+hex(r.uart_out)+'</b></span><span>FIFO <b>'+(r.receipt===''?'—':hex(r.receipt))+'</b></span><strong class="'+(+r.silent||+r.bad_stop?'bad':'good')+'">'+(+r.silent?'靜默錯誤':+r.bad_stop?'停止位錯誤':'資料正確')+'</strong>';
+ let extra=+r.spacing?'三個候選值為 '+r.taps.slice(1).split('').join(' / ')+'，前兩個相同時直接採用。':'只取中心值。';
+ $('explain').textContent=(+r.bad_stop?'停止位無效，SPI 已送出，這一筆沒有寫進 FIFO。':+r.silent?'停止位通過，SPI 資料與原始輸入不一致。FIFO 保存的是 MISO 回覆。':'本幀的 SPI 資料與原始輸入相同。')+' D'+r.bit+' 的中心在 F+'+center+'。'+extra;
+ fit()
+}
+function fit(){
+ let N=+r.clocks;begin=zoom?Math.min(Math.max(0,cursor-16),N-33):0;end=zoom?begin+32:N-1;
+ $('zoom').textContent=zoom?'整幀':'放大 33 拍';draw()
+}
+function draw(){
+ const w=cv.clientWidth,h=cv.clientHeight,ratio=window.devicePixelRatio||1;
+ cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio);ctx.scale(ratio,ratio);lx=w<550?54:71;unit=(w-lx-6)/(end-begin+1);
+ const x=t=>lx+(t-begin)*unit;
+ const line=(a,b,c,d,color,width=1)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()};
+ ctx.font='11px monospace';ctx.fillStyle='#a6bdc9';ctx.textAlign='center';
+ let div=zoom?(w<540?5:4):(w<540?160:60);
+ for(let t=Math.ceil(begin/div)*div;t<=end;t+=div){line(x(t),19,x(t),h-5,'#2b4858');if(x(t)<w-15)ctx.fillText(t,x(t),12)}
+ for(let t of new Set([center-r.spacing*1,center,center+(+r.spacing)])){
+  if(t<begin||t>end)continue;ctx.fillStyle=t===center?'#e2ae433d':'#3bb99a3d';ctx.fillRect(x(t),19,Math.max(2,unit),h-25)
+ }
+ ctx.textAlign='left';sigs.forEach(([label,b,p],i)=>{
+  let y=44+31*i,col=i===0?'#ffd28a':i===1?'#79efd2':i===2?'#89baff':'#b2ceda';
+  ctx.fillStyle=col;ctx.fillText(label,1,y-4);line(lx,y,w-6,y,'#254353');
+  ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=1.8;let v=val(begin,b,p);ctx.moveTo(x(begin),y-15*v);
+  for(let item of trace){let t=item[0];if(t<=begin||t>end)continue;let next=item[b]>>p&1;if(v!==next){ctx.lineTo(x(t),y-15*v);ctx.lineTo(x(t),y-15*next);v=next}}
+  ctx.lineTo(x(end+1),y-15*v);ctx.stroke()
+ });
+ line(x(cursor+.5),18,x(cursor+.5),h-5,'#fff',1.4);
+ $('clock').textContent='F+'+cursor;$('slider').value=cursor;
+ $('detail').textContent=sigs.map(([label,b,p])=>label+' '+val(cursor,b,p)).join('　');
+}
+function at(t){cursor=Math.max(0,Math.min(r.clocks-1,t));if(cursor<begin||cursor>end)fit();else draw()}
+$('run').onchange=()=>{let ix=+$('frame').value;select($('run').value,$('run').value[0]==='B' && r.kind?ix:0,zoom)};$('frame').onchange=show;$('prev').onclick=()=>at(cursor-1);$('next').onclick=()=>at(cursor+1);
+$('zoom').onclick=()=>{zoom=!zoom;fit()};$('tap').onclick=()=>{zoom=true;cursor=center;fit()};
+$('slider').oninput=()=>at(+$('slider').value);cv.onclick=e=>at(begin+Math.floor((e.clientX-cv.getBoundingClientRect().left-lx)/unit));
+$('demo1').onclick=()=>select('B3',4);$('demo2').onclick=()=>select('B3',13);
+function training(){
+ const total=+$('span').value, rec=data.training[total], p=$('syncPlot'), w=p.clientWidth;
+ const g=p.getContext('2d'),r=window.devicePixelRatio||1;p.width=w*r;p.height=102*r;g.scale(r,r);
+ const x=t=>14+t*(w-28)/650;let all=[...rec.edges,rec.total];
+ g.strokeStyle='#08776d';g.lineWidth=2;g.beginPath();g.moveTo(1,36);g.lineTo(x(0),36);
+ let y=36;
+ for(let i=0;i<10;i++){y=i%2?36:70;g.lineTo(x(all[i]),y);g.lineTo(x(all[i+1]),y)}
+ g.lineTo(w-1,36);g.stroke();
+ g.fillStyle='#27404d';g.font='12px monospace';g.textAlign='center';
+ for(let i=0;i<10;i++){g.fillText(i===0?'S':i===9?'P':'D'+(i-1),(x(all[i])+x(all[i+1]))/2,91)}
+ g.fillStyle='#ae401f';g.strokeStyle='#ae401f';g.lineWidth=1;g.beginPath();g.moveTo(x(0),76);g.lineTo(x(0),22);g.lineTo(x(total),22);g.lineTo(x(total),76);g.stroke();
+ g.fillText('0',x(0),14);g.fillText('+'+total,x(total),14);
+ $('spanN').textContent=total+' clk';$('mapped').textContent='W = '+rec.w+' · '+fmt(Math.round(60000000/rec.w))+' baud';
+ $('trainNote').textContent='平均 '+(total/9).toFixed(3)+' 拍，實測 SCK 週期 '+rec.w+' 拍';
+}
+$('span').oninput=training;training();
+function rate(w){$('span').value=w*9;training();let key='C'+((w-56)%3);select(key,data.traces[key].findIndex(([q])=>q.case==='nominal'+w+'.0'),false)}
+$('demo3').onclick=()=>rate(64);$('demo4').onclick=()=>{select('C1',1,false);at(9*r.period+Math.floor(r.period/2))};
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{rate(+b.dataset.w);$('scope').scrollIntoView()});
+window.onresize=()=>{draw();training()};select('B3',4);
+</script></html>

@@ -1,0 +1,147 @@
+# SPDX-License-Identifier: Apache-2.0
+# Experiment 10C. PinSeq24 extended mode, P0 RXD, P1 MOSI, P2 MISO, P3 SCK,
+# P4 CS0_n, P5 CS3_n, P6 TXD, P7 SELECT. LSB first and active-low CS.
+# A training byte 0x55 precedes up to 8 payload frames per START.
+# Capture nine bit intervals. Choose W = nearest integer to span/9, 56..64.
+# BGEW reads span throughout. CMPW stores mode in LT until the final SCK edge.
+# Each staircase costs floor(W/2)-26 or ceil(W/2)-26 ticks. F is payload start.
+.clock 60000000
+.check @listen 30 validate
+.check validate 1 listen route
+.check route 5 select0 select3
+.check route 7 launch_0
+.check sample 7 mosi0_ mosi1_
+.check mosi0_ 4 rise
+.check mosi1_ 4 rise
+.check rise 2 capture
+.check rise 4 lo hi
+.check end0 10 finish
+.check end3 10 finish
+.check stop 12 good bad
+
+        SETIO 0x7A 0x70 1
+        TMO 1024
+        WAIT 0 HIGH NONE 1
+sync:   WAIT 0 FALL START 43
+        TMO 25
+        COUNT 4
+pair:   WAIT 0 RISE NONE 45
+down:   WAIT 0 FALL NONE 44
+        LOOP pair
+span:   WAIT 0 RISE STOP 24
+        BGEW 581 reject
+        BGEW 500 inspect
+reject: HALT HOLD
+inspect: BR LO 0 reject
+        TMO 1024
+
+listen: WAIT 0 FALL NONE 30
+validate: BR HI 0 listen
+route:  BR HI 7 mode3
+mode0:  PIN 3 0 3
+        CMPW 0
+select0: PIN 4 0 1
+        BR AL launch_0
+mode3:  PIN 3 1 3
+        CMPW 8191
+select3: PIN 5 0 2
+
+# TX start at F+floor(W/2)+14. First low phase at F+W+10.
+launch_0: BGEW 518 launch_1
+        BR AL launch_out
+launch_1: BGEW 536 launch_2
+        BR AL launch_out
+launch_2: BGEW 554 launch_3
+        BR AL launch_out
+launch_3: BGEW 572 launch_4
+        BR AL launch_out
+launch_4: DELAY 2
+launch_out:
+start:  PIN 6 0 20
+pre_0: BGEW 509 pre_1
+        BR AL pre_out
+pre_1: BGEW 527 pre_2
+        BR AL pre_out
+pre_2: BGEW 545 pre_3
+        BR AL pre_out
+pre_3: BGEW 563 pre_4
+        BR AL pre_out
+pre_4: DELAY 2
+pre_out:
+run:    COUNT 8
+again:  DELAY 1
+bit:    PIN 3 0 15
+low_0: BGEW 518 low_1
+        BR AL low_out
+low_1: BGEW 536 low_2
+        BR AL low_out
+low_2: BGEW 554 low_3
+        BR AL low_out
+low_3: BGEW 572 low_4
+        BR AL low_out
+low_4: DELAY 2
+low_out:
+# Vote at C-3, C, C+3. Input synchronizer is two ticks deep.
+sample:  BR HI 0 first1_
+          DELAY 2
+          BR HI 0 tie_
+          DELAY 2
+          BR AL mosi0_
+first1_: DELAY 2
+          BR LO 0 tie_
+          DELAY 2
+          BR AL mosi1_
+tie_:    DELAY 2
+          BR HI 0 mosi1_
+mosi0_:
+        PIN 1 0 1
+        BR AL ready
+mosi1_: PIN 1 1 2
+ready:  DELAY 2
+rise:   PIN 3 1 2
+capture: SHIN 2 LSB 1
+        BR HI 2 hi
+lo:     PIN 6 0 1
+        BR AL rest
+hi:     PIN 6 1 2
+rest:   DELAY 18
+high_0: BGEW 509 high_1
+        BR AL high_out
+high_1: BGEW 527 high_2
+        BR AL high_out
+high_2: BGEW 545 high_3
+        BR AL high_out
+high_3: BGEW 563 high_4
+        BR AL high_out
+high_4: DELAY 2
+high_out:
+        LOOP again
+        BR LT end3
+end0:   PIN 3 0 8
+        PIN 4 1 1
+        BR AL finish
+end3:   PIN 3 1 8
+        PIN 5 1 2
+
+finish: OUTM 0x0A 0 8
+hold_0: BGEW 518 hold_1
+        BR AL hold_out
+hold_1: BGEW 536 hold_2
+        BR AL hold_out
+hold_2: BGEW 554 hold_3
+        BR AL hold_out
+hold_3: BGEW 572 hold_4
+        BR AL hold_out
+hold_4: DELAY 2
+hold_out:
+stop:   BR LO 0 corrupt
+        PUSH
+        DELAY 10
+good:   PIN 6 1 1
+        BR RXSPACE listen
+tail:   DELAY 62
+full:   HALT HOLD
+corrupt: DELAY 11
+bad:    PIN 6 0 64
+        PIN 6 1 64
+framing: HALT HOLD

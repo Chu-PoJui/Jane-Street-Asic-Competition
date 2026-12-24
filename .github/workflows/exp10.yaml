@@ -1,0 +1,51 @@
+name: PinSeq24 Exp 10 RTL
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/exp10.yaml'
+      - 'programs/uart_spi_auto10.tasm'
+      - 'programs/uart_spi_bridge.tasm'
+      - 'test/*10*.py'
+      - 'test/autobaud_test.py'
+      - 'tools/*10*.py'
+
+permissions:
+  contents: read
+
+jobs:
+  rtl:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Set up the simulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+          python3 -m pip install -r test/requirements.txt
+      - name: Run the complete Exp 10B and 10C RTL matrix
+        run: python3 tools/run_exp10.py --rtl --jobs 3 --out test/sim_build/exp10-ci
+      - name: Summarize checks
+        if: always()
+        run: |
+          folder=test/sim_build/exp10-ci
+          if test -s "$folder/status.txt"; then
+            echo '### Exp 10 RTL' >> "$GITHUB_STEP_SUMMARY"
+            cat "$folder/status.txt" >> "$GITHUB_STEP_SUMMARY"
+            echo >> "$GITHUB_STEP_SUMMARY"
+            echo 'For the separate 10D functional replay, see docs/exp10.md.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Save RTL data and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pinseq24-exp10-rtl
+          path: test/sim_build/exp10-ci
+          if-no-files-found: warn
