@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="452" viewBox="0 0 1050 452" role="img" aria-labelledby="heading caption">
+<title id="heading">A byte boundary on the PinSeq24 data pin</title>
+<desc id="caption">The first frame changes from a zero at G0 to a one at R7. The measured periods are 75 clocks on legacy and 76 on V6. Each period includes the time spent on loop control.</desc>
+<rect width="1050" height="452" rx="17" fill="#0b263a"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#ecf5f8">
+<text x="35" y="39" font-size="14" font-weight="700" fill="#72e1cd" text-anchor="start">PINSEQ24     /     8A      •      WS2812B</text>
+<text x="35" y="80" font-size="27" font-weight="700" fill="#ecf5f8" text-anchor="start">A zero followed by a one across the first byte boundary</text>
+<text x="35" y="112" font-size="16" font-weight="400" fill="#b4cedc" text-anchor="start">P0 output   ·   two separate frames   ·   time relative to the G0 rising edge, in core clocks</text>
+<text x="35" y="185" font-size="22" font-weight="700" fill="#ecf5f8" text-anchor="start">Legacy</text>
+<text x="35" y="215" font-size="16" font-weight="400" fill="#b4cedc" text-anchor="start">75 clocks / bit</text>
+<path d="M212.00 164 v74" stroke="#7c9baf" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="407.75" y="156" font-size="16" font-weight="700" fill="#c4d9e6" text-anchor="middle">G0  =  0</text>
+<text x="212" y="258" font-size="16" font-weight="400" fill="#cadde5" text-anchor="middle">0</text>
+<text x="274.64" y="199" font-size="15" font-weight="700" fill="#72e1cd" text-anchor="middle">24 high</text>
+<text x="470.39" y="211" font-size="15" font-weight="700" fill="#ffcf88" text-anchor="middle">51 low</text>
+<path d="M603.50 164 v74" stroke="#7c9baf" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="799.25" y="156" font-size="16" font-weight="700" fill="#c4d9e6" text-anchor="middle">R7  =  1</text>
+<text x="603.5" y="258" font-size="16" font-weight="400" fill="#cadde5" text-anchor="middle">75</text>
+<text x="728.78" y="199" font-size="15" font-weight="700" fill="#72e1cd" text-anchor="middle">48 high</text>
+<text x="924.53" y="211" font-size="15" font-weight="700" fill="#ffcf88" text-anchor="middle">27 low</text>
+<path d="M198 226 H212.00 V170 H337.28 V226 H603.50 H603.50 V170 H854.06 V226 H995.00 V170 h14" fill="none" stroke="#6fe1ce" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="995" y="258" font-size="16" font-weight="400" fill="#cadde5" text-anchor="middle">150</text>
+<text x="35" y="312" font-size="22" font-weight="700" fill="#ecf5f8" text-anchor="start">V6</text>
+<text x="35" y="342" font-size="16" font-weight="400" fill="#b4cedc" text-anchor="start">76 clocks / bit</text>
+<path d="M212.00 291 v74" stroke="#7c9baf" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="410.36" y="283" font-size="16" font-weight="700" fill="#c4d9e6" text-anchor="middle">G0  =  0</text>
+<text x="212" y="385" font-size="16" font-weight="400" fill="#cadde5" text-anchor="middle">0</text>
+<text x="261.59" y="326" font-size="15" font-weight="700" fill="#72e1cd" text-anchor="middle">19 high</text>
+<text x="459.95" y="338" font-size="15" font-weight="700" fill="#ffcf88" text-anchor="middle">57 low</text>
+<path d="M608.72 291 v74" stroke="#7c9baf" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="807.08" y="283" font-size="16" font-weight="700" fill="#c4d9e6" text-anchor="middle">R7  =  1</text>
+<text x="608.72" y="385" font-size="16" font-weight="400" fill="#cadde5" text-anchor="middle">76</text>
+<text x="707.9" y="326" font-size="15" font-weight="700" fill="#72e1cd" text-anchor="middle">38 high</text>
+<text x="906.26" y="338" font-size="15" font-weight="700" fill="#ffcf88" text-anchor="middle">38 low</text>
+<path d="M198 353 H212.00 V297 H311.18 V353 H608.72 H608.72 V297 H807.08 V353 H1005.44 V297 h14" fill="none" stroke="#6fe1ce" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="1005.44" y="385" font-size="16" font-weight="400" fill="#cadde5" text-anchor="middle">152</text>
+<text x="35" y="427" font-size="17" font-weight="600" fill="#ffcf88" text-anchor="start">The assembler shortens the last PIN by two clocks to make room for LOOP and PULL.</text>
+</g></svg>

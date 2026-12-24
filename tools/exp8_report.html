@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinSeq24 · Experiment 8</title>
+<style>
+:root{color-scheme:light;--ink:#102c40;--hint:#486174;--a:#04695f;--blue:#215d99;--rule:#d6e1e5}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:38px 26px}header,.bar,nav,.line{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header,.line{justify-content:space-between}small,footer,.note{color:var(--hint);font-size:13px}footer{margin:18px 2px}
+.k{letter-spacing:2px;text-transform:uppercase;color:var(--a);font-weight:750;font-size:12px}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.2px;margin:6px 0 2px;line-height:1.2}
+h2{margin:0 0 8px;font-size:21px}h3{font-size:16px;margin:22px 0 8px}p{margin:4px 0 12px}
+nav{gap:6px;margin:24px 0 14px}button,select{background:white;color:var(--ink);font:inherit;padding:8px 13px;border:1px solid #b8cbd0;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+section{background:white;border:1px solid var(--rule);padding:23px;border-radius:15px}section[hidden]{display:none}
+.flag{font-weight:700;background:#d6f3e7;color:#086348;border-radius:7px;padding:7px 11px;font-size:13px}
+table{font-size:14px;width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--hint);font-weight:600;background:#f5f8f9}td,th{border-bottom:1px solid var(--rule);padding:9px 12px}
+.box{overflow:auto}.bar{border-top:1px solid var(--rule);padding:15px 0 5px;margin:16px 0 8px}
+label{display:flex;gap:8px;align-items:center;font-size:14px}input{accent-color:var(--a)}
+#plot{background:#0b263a;border-radius:10px;display:block;width:100%;margin:13px 0}
+#plot text{font-family:ui-monospace,monospace;fill:#d6e7f2}
+code,.metric{font:600 14px/1.5 ui-monospace,monospace;color:var(--a)}
+.metric{background:#edf8f4;border-radius:8px;padding:10px 14px;margin:10px 0}
+#swatch{border:1px solid #9daeba;display:inline-block;height:18px;width:23px;vertical-align:middle;border-radius:4px;margin:0 4px}
+#bits{width:100%;overflow:auto}#bits div{display:grid;grid-template-columns:repeat(24,minmax(21px,1fr));gap:2px;min-width:540px}
+#bits button{border:1px solid transparent;padding:4px 0;background:#e4f2ef;color:#05645b;border-radius:4px;font:600 14px/1.6 ui-monospace,monospace}
+#bits button:nth-child(n+9){background:#f9e8e6;color:#933a33}#bits button:nth-child(n+17){background:#e3ecfb;color:#22568e}
+#bits button[aria-pressed=true]{color:white;background:var(--ink)}#bits button:hover{border-color:var(--ink)}
+#bits span{text-align:center;font-size:12px;color:var(--hint);grid-column:span 8}
+@media(max-width:640px){main{padding:18px 10px}section{padding:15px}nav button{font-size:13px;padding:7px}
+nav{display:grid;grid-template-columns:1fr 1fr}.bar{gap:9px}label{font-size:13px}select{max-width:230px}
+#bits div{min-width:510px}#plot{margin:6px 0 10px}}
+</style></head>
+<body><main>
+<header><div><div class="k">PinSeq24 &nbsp; / &nbsp; Experiment 8</div>
+<h1>Four protocols on one design</h1></div><span id="badge" class="flag"></span></header>
+<p class="note">Baseline 0df833b &nbsp;·&nbsp; 128 × 24-bit instruction memory &nbsp;·&nbsp; 8-byte TX and RX queues &nbsp;·&nbsp; 16,666 ps clock</p>
+<nav aria-label="Protocol"><button>8A · WS2812B</button><button>8B · 1-Wire</button><button>8C · JTAG</button><button>8D · Handshake</button></nav>
+<section>
+<h2>How much time does each bit occupy?</h2>
+<p id="ws_summary"></p>
+<div class="bar"><label>Frame <select id="frame"></select></label>
+<label>Pixel <input id="pixel" type="range" min="1" value="1"><output id="pos"></output></label>
+<span><i id="swatch"></i> <code id="rgb"></code></span></div>
+<div id="bits"><div id="lanes"></div></div>
+<div class="box"><svg id="plot" viewBox="0 0 948 185" aria-label="P0 waveform and clock indices" role="img"></svg></div>
+<div id="cell" class="metric" aria-live="polite"></div>
+<p class="note">Select a bit in the 24-bit GRB row. The plot shows its neighbors. Each timestamp counts clocks from START. The final low interval merges into the reset pulse.</p>
+<h3>What the checker caught</h3>
+<p id="bad"></p>
+<div class="box" id="faults"></div>
+</section>
+<section hidden>
+<h2>One device on a pulled-up line</h2>
+<p>The sequencer pulls P0 low for 30,000 clocks, releases the line and waits for presence. A reply triggers command 33h and eight LSB-first bytes. The host checks the CRC byte.</p>
+<div id="rom" class="box"></div><p class="note">All time columns use clock counts. A missing device produces fault 4 with the pin released and RX empty.</p>
+</section>
+<section hidden>
+<h2>One load, repeated TAP scans</h2>
+<p id="tap_summary"></p>
+<div class="bar"><label>TX byte <select id="tx"></select></label></div>
+<div class="metric" id="tap"></div>
+<div class="box" id="scan"></div>
+<p class="note">Each scan uses the virtual target's four-bit instruction register. The one-bit BYPASS register starts at zero, so TDO returns the preceding TDI bit.</p>
+</section>
+<section hidden>
+<h2>What happens at the ACK deadline?</h2>
+<p>The sender presents eight nibbles on P3…P0, raises P4 and waits for P5. Each accepted symbol contributes one response bit on P6.</p>
+<p class="metric">253 → accepted on opportunity 256 &nbsp; · &nbsp; 254 → timeout</p>
+<div class="box" id="hs"></div>
+<p class="note">ACK delay runs from the observed request to the testbench change on a falling phase. The synchronizer and WAIT consume the next three clocks. Timeout releases all output enables.</p>
+</section>
+<footer id="scope"></footer>
+</main>
+<script id="raw" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('raw').textContent), frames=data.frames;
+const text=(id,s)=>{$(id).textContent=s};
+const option=(id,value,t)=>$(id).add(new Option(t,value));
+function table(id,cols,rows){
+  const tab=document.createElement('table');
+  [cols,...rows].forEach((a,i)=>{
+    const tr=tab.insertRow();
+    a.forEach(v=>{const e=document.createElement(i?'td':'th');e.textContent=v;tr.append(e)});
+  });
+  $(id).replaceChildren(tab);
+}
+const nav=Array.from(document.querySelectorAll('nav button'));
+function show(i){
+  nav.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  document.querySelectorAll('section').forEach((s,k)=>s.hidden=k!==i);
+}
+nav.forEach((b,i)=>b.onclick=()=>show(i));show(0);
+text('badge',data.mode+' PASS');
+text('scope',data.scope+' Signals come from the Tiny Tapeout ports. Electrical margins, pad delays and board behavior require separate measurements.');
+const all=Object.values(frames).flat();
+const boundaries=all.filter(x=>x[4]==='byte'||x[4]==='pixel').length;
+text('ws_summary',all.length.toLocaleString('en-US')+' bits across '+Object.keys(frames).length+' frames. All '+(all.length-Object.keys(frames).length).toLocaleString('en-US')+' measurable periods hit their target, including '+boundaries+' byte boundaries.');
+Object.entries(frames).forEach(([k,v])=>option('frame',k,k.replaceAll('_',' ')+'  ·  '+v.length/24+' px'));
+let bit=7;
+function draw(){
+  const rows=frames[$('frame').value], p=Number($('pixel').value)-1, start=p*24;
+  const index=start+bit, row=rows[index], period=$('frame').value.startsWith('v6')?76:75;
+  const lane=$('lanes');lane.replaceChildren();
+  const channels=[];
+  for(let j=0;j<3;j++){
+    const a=start+j*8;
+    const c=parseInt(rows.slice(a,a+8).map(r=>r[2]).join(''),2).toString(16).padStart(2,'0').toUpperCase();
+    channels.push(c);
+    const span=document.createElement('span');span.textContent=['Green','Red','Blue'][j]+'  ·  '+c;lane.append(span);
+  }
+  const rgb='#'+channels[1]+channels[0]+channels[2];
+  $('swatch').style.backgroundColor=rgb;text('rgb',rgb);text('pos',(p+1)+' / '+rows.length/24);
+  rows.slice(start,start+24).forEach((r,j)=>{
+    const b=document.createElement('button');b.textContent=r[2];
+    b.setAttribute('aria-pressed',j===bit);
+    b.setAttribute('aria-label','GRB'.charAt(Math.floor(j/8))+(7-j%8)+' value '+r[2]);
+    b.onclick=()=>{bit=j;draw();lane.querySelectorAll('button')[j].focus({preventScroll:true})};lane.append(b);
+  });
+  const active=lane.querySelector('button[aria-pressed="true"]');
+  $('bits').scrollLeft=active.offsetLeft-lane.firstElementChild.offsetLeft-$('bits').clientWidth/2+active.offsetWidth/2;
+  const count=window.matchMedia('(max-width:640px)').matches?3:5;
+  const first=Math.max(0,Math.min(rows.length-count,index-Math.floor(count/2))), origin=rows[first][0], s=175/period;
+  const x=n=>36+(n-origin)*s;
+  const svg=$('plot');svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+(73+count*175)+' 185');
+  function add(tag,attr,label){
+    const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    Object.entries(attr).forEach(([k,v])=>e.setAttribute(k,v));
+    if(label!==undefined)e.textContent=label;
+    svg.append(e);
+  }
+  for(let j=first;j<first+count;j++){
+    const [r,f,v,lo,kind]=rows[j], a=x(r), b=x(f), c=x(r+period);
+    if(j===index)add('rect',{x:a,y:8,width:c-a,height:165,fill:'#234863',rx:7});
+    const hue=j===index?'#faca75':'#65e0cb';
+    add('line',{x1:a,x2:a,y1:43,y2:134,stroke:'#698696','stroke-dasharray':'3 4'});
+    add('path',{d:'M'+a+' 119 V61 H'+b+' V119 H'+c,fill:'none',stroke:hue,'stroke-width':3});
+    add('text',{x:a+11,y:33,'font-size':16},'GRB'.charAt(Math.floor(j/8)%3)+(7-j%8)+' = '+v);
+    add('text',{x:a+9,y:87,'font-size':14},f-r+'H');
+    add('text',{x:b+7,y:106,'font-size':14},lo===null?'reset':lo+'L');
+    add('text',{x:a+8,y:152,'font-size':14},r);
+    if(kind!=='bit')add('text',{x:c-9,y:152,'font-size':13,'text-anchor':'end'},kind);
+  }
+  text('cell','Bit '+index+'   ·   rise '+row[0]+'   ·   fall '+row[1]+'   ·   high '+(row[1]-row[0])+' clocks   ·   '+
+    (row[3]===null?'low through DONE for '+row[5]+' clocks':'low '+row[3]+' clocks   ·   period '+(row[1]-row[0]+row[3])+' clocks'));
+}
+function frame(){ $('pixel').max=frames[$('frame').value].length/24; $('pixel').value=1;bit=7;draw() }
+$('frame').onchange=frame;$('pixel').oninput=draw;frame();
+window.matchMedia('(max-width:640px)').addEventListener('change',draw);
+text('bad','Without compensation, LOOP and PULL stretch the first byte boundary to 77 clocks. The target is 75. A separate starvation test verified fault 9, released outputs and recovery after CLEAR.');
+table('faults',['Injected change','Expected check','Observed check'],data.faults.map(r=>[r.fault,r.expected,r.caught]));
+table('rom',['Presence delay','Width','Write slots','Read slots','ROM bytes in order','Result'],data.rom.map(r=>[
+  r.presence_delay,r.presence_ticks,r.write_slots,r.read_slots,r.rom_hex||'—',r.status==='4'?'Timeout':'CRC passed']));
+const scans=data.scan;
+text('tap_summary',scans.length+' scans from '+new Set(scans.map(r=>r.start)).size+' initial TAP states. Each scan clocks in a 32-bit IDCODE, selects BYPASS and shifts one byte.');
+scans.forEach((r,i)=>option('tx',i,'0x'+r.tx.toUpperCase()));
+function tap(){
+ const r=scans[Number($('tx').value)];
+ text('tap',r.start+' → Reset → IDCODE 0x'+r.idcode+' → BYPASS 0x'+r.bypass+' → '+r.end);
+ table('scan',['TX','RX','TCK pulses','Core clocks','End state'],[[r.tx,r.bypass,r.tck,r.clocks,r.end]]);
+}
+$('tx').onchange=tap;tap();
+table('hs',['Symbols','Setup','First ACK delay','Completed','RX','Final OE','Result'],data.hs.map(r=>[
+  r.symbols,r.setup,r.first_ack_delay==='9999'?'Absent':r.first_ack_delay,r.completed,r.reply||'—',
+  '0x'+Number(r.final_oe).toString(16).padStart(2,'0'),r.status==='4'?'Timeout':'Done']));
+</script></body></html>

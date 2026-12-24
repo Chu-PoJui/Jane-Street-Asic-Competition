@@ -31,3 +31,10 @@ test/output/timing24/
 
 # Local Experiment 7 package. Generated evidence lives in test/sim_build.
 /PinSeq24-Exp7.zip
+
+# Experiment 8 local package and measurement tables
+/PinSeq24-Exp8.zip
+test/output/ws2812/
+test/output/onewire/
+test/output/jtag/
+test/output/custom/

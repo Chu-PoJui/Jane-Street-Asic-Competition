@@ -1,0 +1,46 @@
+# WS2812B legacy, 2 pixel(s), P0, runtime GRB bytes, MSB first.
+# Load with the normal 64-word loader. Preload up to 8 bytes before START.
+.clock 60000000
+.period last_low 27 bit0 latch
+.check frame 3602 latch
+.check latch 18000 done
+.check bit0 75 bit1
+.check bit1 75 bit2
+.check bit2 75 bit3
+.check bit3 75 bit4
+.check bit4 75 bit5
+.check bit5 75 bit6
+.check bit6 75 bit7
+.check bit7 75 bit0 latch
+        SETIO 1 0 1
+        DELAY 18000
+frame:  COUNT 6
+byte:   PULL
+bit0:   PIN 0 1 24
+        SHOUT 0 MSB 24
+        PIN 0 0 27
+bit1:   PIN 0 1 24
+        SHOUT 0 MSB 24
+        PIN 0 0 27
+bit2:   PIN 0 1 24
+        SHOUT 0 MSB 24
+        PIN 0 0 27
+bit3:   PIN 0 1 24
+        SHOUT 0 MSB 24
+        PIN 0 0 27
+bit4:   PIN 0 1 24
+        SHOUT 0 MSB 24
+        PIN 0 0 27
+bit5:   PIN 0 1 24
+        SHOUT 0 MSB 24
+        PIN 0 0 27
+bit6:   PIN 0 1 24
+        SHOUT 0 MSB 24
+        PIN 0 0 27
+bit7:   PIN 0 1 24
+        SHOUT 0 MSB 24
+last_low: PIN 0 0 AUTO
+        LOOP byte
+        DELAY 1  # Match the taken path's PULL.
+latch:  DELAY 18000
+done:   HALT HOLD
