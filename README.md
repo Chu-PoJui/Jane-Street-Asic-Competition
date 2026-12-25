@@ -4,6 +4,7 @@
 
 A programmable 24-bit sequencer for eight bidirectional pins. Two independent 8-byte FIFOs let the host supply TX and drain RX while a protocol program runs.
 
+- [Experiment 11 · Switching UART, SPI and I²C under load](docs/exp11.md) · [102-word image](programs/mix11.asm) · [Run](tools/run_exp11.py)
 - [Experiment 10 · Noise rejection, adaptive UART timing and gate replay](docs/exp10.md) · [115-word image](programs/uart_spi_auto10.tasm) · [Run](tools/run_exp10.py)
 - [Experiment 9 · UART ↔ SPI bridge with per-frame mode selection](docs/exp9.md) · [61-word image](programs/uart_spi_bridge.tasm) · [Run](tools/run_exp9.py)
 - [Experiment 8 · WS2812B, 1-Wire, JTAG and a custom handshake](docs/exp8.md) · [Lab runner](tools/run_exp8.py)

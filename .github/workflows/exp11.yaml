@@ -1,0 +1,52 @@
+name: PinSeq24 Exp 11 RTL
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/exp11.yaml'
+      - 'programs/mix11.asm'
+      - 'test/tb_mix11.sv'
+      - 'tools/*11.py'
+      - 'tools/exp11.html'
+      - 'tools/asm24.py'
+      - 'src/*.sv'
+      - 'src/*.svh'
+      - 'src/*.v'
+permissions:
+  contents: read
+jobs:
+  rtl:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install Icarus
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Run Exp 11A through 11D and mutation controls
+        run: python3 tools/run_exp11.py --rtl --jobs 3 --out test/sim_build/exp11-ci
+      - name: Summarize RTL results
+        if: always()
+        run: |
+          result=test/sim_build/exp11-ci/status.txt
+          {
+            echo '### Exp 11 RTL'
+            if test -s "$result"; then
+              cat "$result"
+            else
+              echo 'INCOMPLETE'
+            fi
+            echo
+            echo 'Open report.html from the artifact. Exp 11E uses a separate functional gate replay.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save traces, reports and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pinseq24-exp11-rtl
+          path: test/sim_build/exp11-ci
+          if-no-files-found: warn
