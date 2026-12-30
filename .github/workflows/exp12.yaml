@@ -60,10 +60,28 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17831873522/zip" > "$RUNNER_TEMP/logs.zip"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17832373689/zip" > "$RUNNER_TEMP/submission.zip"
           python3 tools/prepare12.py --logs "$RUNNER_TEMP/logs.zip" --submission "$RUNNER_TEMP/submission.zip" --out "$RUNNER_TEMP/bundle"
-      - name: Build pinned OpenSTA and install Icarus
+      - name: Install Tiny Tapeout Icarus 13 for gate replay
+        run: |
+          set -euo pipefail
+          deb="$RUNNER_TEMP/iverilog_13.0-1_amd64.deb"
+          curl -fsSL --retry 3 --connect-timeout 20 --max-time 180 -o "$deb" \
+            https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          echo "888bca6b06289ea8b55368d43db38dc88932938319ab40d45a763ce5114e8505  $deb" | sha256sum -c -
+          dpkg-deb -x "$deb" "$RUNNER_TEMP/iv13"
+          echo "$RUNNER_TEMP/iv13/usr/bin" >> "$GITHUB_PATH"
+      - name: Verify Icarus compiler and runtime
+        run: |
+          set -euo pipefail
+          for tool in iverilog vvp; do
+            path="$(command -v "$tool")"
+            version="$("$tool" -V 2>&1 | sed -n '1p')"
+            echo "$path - $version"
+            [[ "$path" == "$RUNNER_TEMP/iv13/usr/bin/$tool" && "$version" == *"version 13."* ]] || exit 1
+          done
+      - name: Build pinned OpenSTA
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog build-essential cmake bison flex libfl-dev swig automake libtool tcl8.6-dev libeigen3-dev libfmt-dev zlib1g-dev
+          sudo apt-get install -y build-essential cmake bison flex libfl-dev swig automake libtool tcl8.6-dev libeigen3-dev libfmt-dev zlib1g-dev
           JOBS=3 bash tools/build_sta12.sh "$RUNNER_TEMP/eda"
       - name: Run gate replay and fresh power analysis
         run: |
