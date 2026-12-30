@@ -1,0 +1,31 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="#ffffff", pad=.23, nodesep=.42, ranksep=.47, fontname="DejaVu Sans", labelloc="t", label="PinSeq24  |  System architecture", fontsize=20, fontcolor="#152637"];
+ node [shape=box, style="rounded,filled", color="#a5b7c8", fillcolor="#edf3f8", fontname="DejaVu Sans", fontsize=12, fontcolor="#162b3b", margin=".2,.12"];
+ edge [color="#53687b", arrowsize=.7, fontname="DejaVu Sans", fontsize=10, fontcolor="#334a60"];
+ host [label="External host / RP2350\nProgram loading • TX / RX service", fillcolor="#e8ebf0"];
+ subgraph cluster_chip {
+  label="tt_um_pj_pinseq24   •   60 MHz, single clock domain"; fontsize=13; fontname="DejaVu Sans"; color="#8299ae"; style="rounded"; margin=18;
+  link [label="pinseq_host\nREQ / ACK • nibble loader • status / snapshots",fillcolor="#e2efff",color="#6b99c4"];
+  tx [label="pinseq_fifo8\nTX: 8 × 8 bits",fillcolor="#e2efff"]; rx [label="pinseq_fifo8\nRX: 8 × 8 bits",fillcolor="#e2efff"];
+  {rank=same;tx;rx;}
+  subgraph cluster_core {
+   label="pinseq24 core"; fontsize=12; fontname="DejaVu Sans"; color="#837ba1"; style="rounded";
+   im [label="Program memory\n2 × (64 × 24 bits)\nLocal bank address registers",fillcolor="#f0eafa"];
+   control [label="Instruction decoder / trap / PC / FSM",fillcolor="#f0eafa"];
+   timing [label="Timing / event\nCountdown • timestamp • edge check",fillcolor="#fff0dc",color="#ca9c55"];
+   data [label="Datapath\nShift registers • loop • compare",fillcolor="#fff0dc",color="#ca9c55"];
+   pad [label="Registered pad control\nval / dir / od → data / OE", fillcolor="#dff5ee",color="#66a896"];
+   {rank=same;timing;data;}
+   im -> control [label="24-bit instruction"]; control -> im [constraint=false,label="PC / bank address"];
+   control -> timing; control -> data; timing -> control [constraint=false,color="#a27d44"];
+   data -> pad; control -> pad;
+  }
+  link -> im [label="24-bit word / LOAD"];
+  link -> tx [label="push"]; rx -> link [label="pop / snapshot",constraint=false]; link -> rx [style=invis];
+  tx -> data [label="head / pop",dir=both]; data -> rx [label="RX / push",dir=both,constraint=false];
+  link -> control [label="START / CLEAR\nstatus / PC",dir=both];
+ }
+ device [label="External protocol devices\n8 bidirectional digital pins",fillcolor="#e8ebf0"];
+ host -> link [label="ui_in[7:0] / uo_out[7:0]",dir=both];
+ pad -> device [label="uio_out / uio_oe"]; device -> timing [label="uio_in (synchronized)",constraint=false];
+}

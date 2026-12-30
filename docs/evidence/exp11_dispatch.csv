@@ -1,0 +1,4 @@
+protocol,starts,min_ticks,max_ticks
+UART,7114,10,10
+SPI,6982,10,10
+I2C,6897,100,100

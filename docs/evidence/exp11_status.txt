@@ -1,0 +1,10 @@
+Exp 11 FULL RTL + TARGETED GL PASS
+102/128 words, 60 MHz nominal. 5 of 5 microcode mutations detected.
+11A   16 transfers in two host-quiet bursts. 1 load, 2 STARTs, all 9 ordered pairs.
+11B   3,072 transfers across four seeded runs. Each covers every byte per protocol and all 256 SPI responses.
+11C   36/36 next transfers correct. 12 continued, 3 restarted, 21 cleared and reloaded.
+      3 intentional SPI MISO corruptions reached RX silently. The external scoreboard saw them.
+11C   Additional 1,536-request stream. 64 NACKs, 32 silent MISO flips, 96/96 following transfers correct.
+11D   16,384 transfers, 10,899 protocol changes, 21,897,165 sampled cycles. 1 load, 1 START.
+      Selector #12585 spans timer wrap. I2C byte 0x90 checked.
+11E   205,764 sampled cycles, zero port differences. Functional gates, A + Bf + C. No SDF.

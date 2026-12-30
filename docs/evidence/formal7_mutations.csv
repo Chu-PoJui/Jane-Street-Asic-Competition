@@ -1,0 +1,9 @@
+mutation,expected,step,observed,vcd
+bad_imem,word_intact,2,word_intact,bad_imem/counterexample.vcd
+clobber_mask,mask_data,6,mask_data,clobber_mask/counterexample.vcd
+extra_tick,duration,6,duration,extra_tick/counterexample.vcd
+late_timeout,timeout_exact,7,timeout_exact,late_timeout/counterexample.vcd
+open_drain,od_release,7,"pad_enable_exact, od_release",open_drain/counterexample.vcd
+partial_start,start_complete,4,start_complete,partial_start/counterexample.vcd
+pc_limit,no_falloff,3,no_falloff,pc_limit/counterexample.vcd
+reject_exchange,full_exchange,9,full_exchange,reject_exchange/counterexample.vcd

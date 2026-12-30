@@ -1,0 +1,27 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="#ffffff", pad=.25, nodesep=.36, ranksep=.52, fontname="DejaVu Sans",labelloc="t",label="Core datapath  |  pinseq24",fontsize=20,fontcolor="#152637"];
+ node [shape=box, style="rounded,filled",color="#a5b7c8",fillcolor="#edf3f8",fontname="DejaVu Sans",fontsize=11,fontcolor="#162b3b",margin=".15,.09"];
+ edge [color="#53687b",arrowsize=.7,fontname="DejaVu Sans",fontsize=9,fontcolor="#334a60"];
+ loader [label="Host LOAD\nword_i[23:0] / append",fillcolor="#e2efff"]; pc [label="PC[6:0]\nCompletion update",fillcolor="#e2efff"];
+ lo [label="Lower bank\n64 × 24\nlo_addr[5:0]"]; hi [label="Upper bank\n64 × 24\nhi_addr[5:0]"];
+ mux [label="Bank select PC[6]\n24-bit instruction",fillcolor="#e2efff"];
+ control [label="Decode + legality + trap\nISSUE / HOLD / EVENT\nbranch candidate / next PC",fillcolor="#e6e0f4",color="#a59ac6"];
+ tx [label="TX head / staged byte\nTX shift register [7:0]",fillcolor="#fff0dc"];
+ rx [label="RX shift register [7:0]\nPUSH to RX queue",fillcolor="#fff0dc"];
+ count [label="Loop count [7:0]\nremaining / timeout [15:0]",fillcolor="#fff0dc"];
+ capture [label="stamp / start / elapsed [23:0]\nwidth-valid / LT / EQ",fillcolor="#fff0dc"];
+ sync [label="ff1 → sync_q → prev_q\nlevel / edge selector",fillcolor="#dff5ee"];
+ val [label="val, dir, od [7:0]\nSETIO / masked update / SHOUT",fillcolor="#dff5ee"];
+ oe [label="pad_data = val & ~od\npad_enable = dir & ~(od & val)\nRegistered on action edge",fillcolor="#dff5ee"];
+ io [label="uio_in[7:0]"]; out [label="uio_out / uio_oe[7:0]"];
+ {rank=same;loader;pc;}
+ {rank=same;lo;hi;}
+ {rank=same;tx;count;capture;sync;}
+ {rank=same;val;rx;}
+ loader -> lo;loader -> hi;pc -> lo [label="local addr"];pc -> hi [label="local addr"];
+ lo -> mux;hi -> mux;pc -> mux [constraint=false];mux -> control [label="op[23:19] + operands"];
+ control -> pc [constraint=false,label="retire"];
+ control -> tx;control -> count [dir=both];control -> capture [dir=both];sync -> control [constraint=false,label="match"];
+ io -> sync;sync -> capture;sync -> rx [label="sample"];tx -> val [label="selected bit"];control -> val;control -> rx;
+ val -> oe;oe -> out;
+}

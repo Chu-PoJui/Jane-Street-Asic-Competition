@@ -1,58 +1,123 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
-
 # PinSeq24
 
-A programmable 24-bit sequencer for eight bidirectional pins. Two independent 8-byte FIFOs let the host supply TX and drain RX while a protocol program runs.
+**A cycle-deterministic programmable protocol engine with timing-aware verification**
 
-- [Experiment 12 · Energy per byte from switching activity](docs/exp12.md) · [Power table](tools/exp12_ref/power.csv) · [Run](tools/run_exp12.py)
-- [Experiment 11 · Switching UART, SPI and I²C under load](docs/exp11.md) · [102-word image](programs/mix11.asm) · [Run](tools/run_exp11.py)
-- [Experiment 10 · Noise rejection, adaptive UART timing and gate replay](docs/exp10.md) · [115-word image](programs/uart_spi_auto10.tasm) · [Run](tools/run_exp10.py)
-- [Experiment 9 · UART ↔ SPI bridge with per-frame mode selection](docs/exp9.md) · [61-word image](programs/uart_spi_bridge.tasm) · [Run](tools/run_exp9.py)
-- [Experiment 8 · WS2812B, 1-Wire, JTAG and a custom handshake](docs/exp8.md) · [Lab runner](tools/run_exp8.py)
-- [Experiment 7 · Formal verification](docs/formal7.md) · [Properties](formal/exp7) · [Proof runner](tools/run_formal7.py)
-- [Experiment 6 · Timing-aware assembly and static cycle analysis](docs/timing24.md) · [Responder](programs/responder.tasm) · [UART](programs/uart_tx.tasm)
-- [Experiment 5 · Event-driven pulse responder](docs/responder.md) · [16-word program](programs/responder.asm) · [long idle variant](programs/responder_sparse.asm)
-- [Experiment 4C · SPI fault injection and checker coverage](docs/spi-faults.md)
-- [Experiment 4 · SPI modes 0–3 in one load](docs/spi-modes.md) and [79-word SPI program](programs/spi_modes.asm)
-- [Experiment 3 · 128-word program memory](docs/imem128.md) and [one-load I²C, SPI and UART demo](programs/multiprotocol128.asm)
-- [Tiny Tapeout pinout and first test](docs/info.md)
-- [FIFO instructions, host interface and verification](docs/fifo.md)
-- [UART transmit](programs/uart_tx_fifo.asm), [UART receive](programs/uart_rx_fifo.asm) and [full-duplex SPI mode 0](programs/spi_mode0_fifo.asm)
-- [I²C controller and single-reset UART, SPI and I²C demo](docs/i2c.md)
+PinSeq24 is an open-source digital ASIC for the Jane Street Protocol Emulator ASIC Competition. A compact 24-bit ISA combines atomic GPIO operations, cycle delays, event waits, shifts, bounded loops, FIFO streaming and timestamp capture. Programs are loaded after fabrication, so different protocols, conditional responses and deliberately abnormal waveforms can use the same hardware. Timing contracts, independent protocol monitors, formal proofs and physical implementation are part of the design.
 
-## What is Tiny Tapeout?
+![PinSeq24 architecture](docs/figures/architecture.svg)
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+## At a glance
 
-To learn more and get started, visit https://tinytapeout.com.
+| Hardware | Implementation |
+| --- | --- |
+| Process / footprint | IHP 130 nm SG13CMOS5L · Tiny Tapeout 8×4 tiles |
+| Clock | 60 MHz target, 16.666 ns STA period |
+| ISA / program store | 24-bit instructions · 128 words (384 bytes), two banks · legacy 64-word mode |
+| Data interface | Two independent 8-byte TX/RX FIFOs; 8-bit shift registers |
+| External pins | 8 bidirectional program GPIO; 8 host inputs and 8 host outputs |
+| Timing and events | Duration fields, WAIT, timeout, 24-bit timestamp capture, compare/branch |
+| Physical baseline | 436,528 µm² standard-cell area; SS setup +0.415 ns, FF hold +0.107 ns; zero reported setup, hold, fanout, slew and capacitance violations |
 
-## Set up your Verilog project
+[Architecture and cycle contract](docs/architecture.md) · [ISA reference](docs/isa.md) · [Physical design and PPA](docs/physical-design.md)
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+### Demonstrated capabilities
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+- **Cycle-deterministic execution and event-driven response.** A single 16-word program classifies input pulses and drives one of three outputs, five clocks after the first sampled falling edge. A timing-aware assembler balances paths and accounts for loop overhead. [Responder](docs/responder.md) · [Timed assembly](docs/timing24.md)
+- **Protocol flexibility on frozen hardware.** New microprograms implement additional line codes, buses, scan chains and a custom handshake. A 102-word integrated image executes 16,384 transfers with 10,899 protocol changes from one START. [Extensibility](docs/exp8.md) · [Stress test](docs/exp11.md)
+- **Verification-oriented programming.** Inject malformed timings, extra/missing clocks and corrupt data; test fault detection and recovery with independent pin-level checkers. Formal induction, mutation controls and targeted RTL/gate comparison complement nominal protocol tests. [Fault injection](docs/spi-faults.md) · [Verification](docs/verification.md)
 
-## Enable GitHub actions to build the results page
+## Protocol demonstrations
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+| Protocol / program | Demonstrated role |
+| --- | --- |
+| UART | [TX](programs/uart_tx_fifo.asm), [RX](programs/uart_rx_fifo.asm), 8N1; software sampling and [training-based adaptation](docs/exp10.md) |
+| SPI | [Controller, modes 0–3](programs/spi_modes.asm); full-duplex transfer and external mode selection |
+| I²C | [Controller](docs/i2c.md), 100/400 kHz examples, write/read/repeated start, ACK/NACK and clock stretching |
+| WS2812B | [LED transmitter](programs/ws2812_legacy.tasm), two timing profiles |
+| 1-Wire | [Controller READ ROM](programs/onewire_read_rom.asm), open-drain and missing-device timeout |
+| JTAG | [Controller scan](programs/jtag_scan.asm), 16 starting TAP states |
+| Custom digital protocols | [Handshake](programs/custom_handshake.asm), [pulse-width responder](programs/responder.asm) |
+| Heterogeneous exchange | [UART ↔ SPI bridge](programs/uart_spi_bridge.tasm), [sequential UART/SPI/I²C dispatcher](programs/mix11.asm) |
 
-## Resources
+These are digital protocol demonstrations with simulated peers. The chip executes one program at a time, using the same programmable pins. The host loads code, supplies payloads and retrieves results; it does not generate protocol edges during an autonomous burst. Longer streams can need host FIFO service.
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+## Get started
 
-## What next?
+Use Linux or WSL with Python 3.10+, GNU Make, and Icarus Verilog. Matching Icarus 13 compiler/runtime are required for the pinned functional gate replay.
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+```bash
+python3 -m venv test/.venv
+source test/.venv/bin/activate
+python3 -m pip install -r test/requirements.txt
+
+# Assemble a simple four-cycle GPIO pulse
+python3 tools/asm24.py programs/duration.asm -o /tmp/duration.bin
+
+# Exercise the actual RTL top via the same blocking host-loader API
+python3 test/check_host_loader.py
+
+# Run the ordinary RTL regression
+(cd test && make -B && python3 -m cocotb_tools.check_results results.xml)
+```
+
+The [host guide](docs/bringup.md) documents REQ/ACK transactions, program loading, FIFO access, the portable [Python loader](host/pinseq_host.py) and a planned RP2350 MicroPython [board adapter](host/ttboard_adapter.py). The loader is tested in simulation; board bring-up remains to be performed after fabrication.
+
+### Add a new protocol without touching RTL
+
+The assembler emits three little-endian bytes for each word. For a custom four-bit request/acknowledge bus, generate a new eight-symbol transaction and assemble it:
+
+```bash
+python3 tools/custom8.py 938f1c6a --setup 4 > /tmp/custom.asm
+python3 tools/asm24.py /tmp/custom.asm -o /tmp/custom.bin
+```
+
+Change the symbols, setup time or program, reload the image and attach a compatible peer. See [Experiment 8](docs/exp8.md) for the corresponding test and expected behavior. For instructions that schedule edge timing automatically, use [timing24.py](tools/timing24.py) and [its contract syntax](docs/timing24.md). Opcode definitions, binary fields and fault behavior are documented in the [ISA](docs/isa.md).
+
+## Verification and reproducibility
+
+| Evidence | Reference result |
+| --- | --- |
+| Formal | 118 named assertions, 23 reached covers, eight mutation counterexamples; separate FIFO history proof |
+| SPI fault detection | 2,472 distinct cases; all exposed by the combined checker and paired diagnostic stimuli |
+| Adaptive receive / bridge | 5,256 clean adaptive frames; 294 paired functional gate frames, 218,291 sampled cycles, zero port differences |
+| Multi-protocol stress | 21,897,165 sampled cycles in one long RTL stress run; 205,764 targeted paired gate cycles, zero port differences |
+| Workload energy | 102 vs 119 words; paired SPI traces identical, TT estimated energy 54.615 vs 57.635 nJ per payload byte |
+
+The [verification guide](docs/verification.md) contains commands and explicit proof/test scope. The [Experiment 0–12 index](docs/experiments.md) describes the research progression and links each lab's program, checker, results and limitations. [Compact reference evidence](docs/evidence/README.md) preserves selected tables.
+
+A passing fault campaign confirms the expected outcomes, including deliberately silent data errors where applicable. Functional gate replay is sampled digital comparison without SDF. The power numbers are activity-based estimates from a fixed routed design and nominal extracted parasitics, not measured silicon power.
+
+## Physical implementation
+
+The established baseline is [b497bc56](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/commit/b497bc56e10a69623372e6d60099db2ba86f58f8):
+
+- [GDS, GL and hosted precheck](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/52707296154) — passing baseline jobs.
+- [Fresh Exp 12 RTL and power](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/52707296052) — passing baseline experiment jobs.
+- [Timing, PPA and flow changes](docs/physical-design.md) — all reported PVT corners, custom SDC and clock-tree/repair settings.
+
+These historical links identify their exact commit; the final documentation release must have a matching CI record. See [release preparation](docs/submission.md).
+
+## Documentation map
+
+| Topic | Start here |
+| --- | --- |
+| Microarchitecture and execution | [Architecture](docs/architecture.md) |
+| Opcode encodings, timing and fault codes | [ISA](docs/isa.md) |
+| Pins, host loader and board bring-up | [Host guide](docs/bringup.md) · [Tiny Tapeout datasheet](docs/info.md) |
+| Research methods and experiment results | [Experiment index](docs/experiments.md) |
+| Reproduction, coverage and AI use | [Verification](docs/verification.md) |
+| Layout, timing constraints and power | [Physical design](docs/physical-design.md) |
+| Submission release and evidence checklist | [Submission](docs/submission.md) |
+
+## Limitations
+
+- Pre-silicon only: no fabricated-chip, board interoperability, power or real pad timing measurements.
+- Asynchronous pin edges are synchronized and quantized to cycles. Input pulses shorter than the sampling interval may be missed; metastability and analog behavior are not verified by digital simulations.
+- One engine with sequential execution and finite program/data storage. The demonstrated roles and timing rates are not protocol certification or all possible devices and modes.
+- Open-drain buses require external pull-ups and compatible signal levels. A stalled FIFO or WAIT may time out or change transaction latency.
+- Fault injection and independent test monitors exercise explicit finite matrices; they do not guarantee hardware detects arbitrary data corruption. Formal guarantees have documented assumptions.
+- Functional gates use no SDF. Setup/hold and electrical checks rely on the matching physical signoff reports. Energy estimates exclude external circuitry and physical delay-induced glitches.
+
+## License and project context
+
+This project is an entry for the [Jane Street Protocol Emulator ASIC Competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) using the [Tiny Tapeout](https://tinytapeout.com/) IHP template. Project RTL, original code and documentation are provided under the repository's [Apache License 2.0](LICENSE); third-party tools and PDK materials retain their own licenses. AI assistance and verification boundaries are described in [verification.md](docs/verification.md#ai-use-and-confidence).

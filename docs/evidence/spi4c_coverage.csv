@@ -1,0 +1,15 @@
+fault,distinct_cases,rx_only,data_only,new_timing_hits,stable_monitor,stable_missed,probe_retests,new_probe_hits,combined_hits,combined_missed
+cs_setup_short,192,0,0,192,192,0,0,0,192,0
+cs_hold_short,192,0,0,192,192,0,0,0,192,0
+sck_short,192,0,0,192,192,0,0,0,192,0
+sck_long,192,0,0,192,192,0,0,0,192,0
+boundary_gap,168,0,0,168,168,0,0,0,168,0
+seven_clocks,192,192,192,0,192,0,0,0,192,0
+nine_clocks,192,192,192,0,192,0,0,0,192,0
+mosi_lsb,192,0,192,0,192,0,0,0,192,0
+miso_bit_flip,192,192,192,0,192,0,0,0,192,0
+miso_stuck_0,192,192,192,0,192,0,0,0,192,0
+miso_stuck_1,192,192,192,0,192,0,0,0,192,0
+sample_early,192,0,0,0,0,192,192,192,192,0
+sample_late,192,0,0,0,0,192,192,192,192,0
+ALL,2472,960,1152,936,2088,384,384,384,2472,0

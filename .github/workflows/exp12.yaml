@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/exp12.yaml'
+      - 'README.md'
+      - 'docs/**'
       - 'programs/mix11.asm'
       - 'test/tb_power12.sv'
       - 'test/exp12_checks.py'

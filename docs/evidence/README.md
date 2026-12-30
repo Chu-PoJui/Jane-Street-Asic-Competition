@@ -1,0 +1,13 @@
+# Compact reference evidence
+
+These files are selected outputs preserved from the existing laboratory campaigns and the hosted baseline. CSV and text line endings are normalized to LF. They are historical evidence, not newly executed results on a documentation-only commit. Case definitions and reproduction commands live in the linked reports.
+
+| Files | Origin and interpretation |
+| --- | --- |
+| [SPI coverage](spi4c_coverage.csv) | Full Experiment 4C matrix; [method and counts](../spi-faults.md). Paired diagnostic probes are not additional distinct cases. |
+| [Formal summary](formal7_summary.md), [status](formal7_status.txt), [covers](formal7_covers.csv), [mutations](formal7_mutations.csv) | Experiment 7 formal runner outputs; [proof scope and assumptions](../formal7.md). |
+| [Integration status](exp11_status.txt), [campaign](exp11_campaign.csv), [dispatch](exp11_dispatch.csv), [gate comparison](exp11_gate_comparison.csv), [mutations](exp11_mutations.csv), [recovery](exp11_recovery.csv), [transitions](exp11_transitions.csv) | Experiment 11 archived reference campaign; [test sequences](../exp11.md). Full RTL and targeted functional gates. |
+| [Archived Exp 12 status](exp12_archived_status.txt) | Archived RTL/GL/STA replay record. Fresh hosted RTL and power pass listed separately below; [power inputs and units](../exp12.md). Exact [power](../../tools/exp12_ref/power.csv) and [comparison](../../tools/exp12_ref/comparison.csv) tables are already versioned. |
+| [Hosted baseline job metadata](baseline_ci.json) | Selected fields from GitHub Actions jobs for runs 52707296154 (GDS, precheck, GL) and 52707296052 (Exp 12). The recorded head SHA is b497bc56e10a69623372e6d60099db2ba86f58f8. Follow the URLs for authoritative hosted status. |
+
+Full intermediate logs, routed netlists, GDS, waveforms and power artifacts are deliberately not duplicated here. Archive the matching files from GitHub Actions before retention expires. The [release checklist](../submission.md) explains how to record the final candidate and its own build.

@@ -1,0 +1,18 @@
+Exp 12 PASS  Archived OpenSTA. Archived RTL and GL.
+102,289 port cycles across three simulations per design. 13 windows, 80 payload bytes.
+102 vs 119 words. Both SPI bursts have 1,401 identical port samples.
+RTL and GL agree. 23,613 DUT nets. 13 windows x 3 PVT = 39 estimates. Functional GL, no SDF.
+TT estimates, mW and nJ per payload byte
+SPI              18.71235   54.6145
+Halt             18.04666   n/a
+Wait             18.06708   n/a
+Reload           18.20403   n/a
+UART             18.18695   191.2963
+SPI_zero         18.69094   54.5520
+SPI_toggle       18.72066   54.6387
+SPI_gap          18.47997   88.4308
+Mixed            18.20584   332.0537
+Grouped          18.20523   332.0425
+I2C              18.15031   958.3360
+I2C_stretch      18.15361   994.8159
+SPI_expanded     19.74711   57.6346

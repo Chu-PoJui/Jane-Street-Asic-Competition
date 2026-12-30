@@ -1,0 +1,14 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="#ffffff",pad=.25,nodesep=.46,ranksep=.60,fontname="DejaVu Sans",labelloc="t",label="Execution control  |  Rising-edge state transitions",fontsize=19,fontcolor="#152637"];
+ node [shape=box, style="rounded,filled",color="#a5b7c8",fillcolor="#edf3f8",fontname="DejaVu Sans",fontsize=12,fontcolor="#162b3b",margin=".18,.12"];
+ edge [color="#53687b",arrowsize=.7,fontname="DejaVu Sans",fontsize=10,fontcolor="#334a60"];
+ reset [shape=oval,label="RESET / CLEAR",fillcolor="#e2efff"];idle [label="IDLE\nLOAD permitted / DONE after HALT"];
+ issue [label="ISSUE\nValidate → execute",fillcolor="#e6e0f4"];hold [label="HOLD\nremaining − 1",fillcolor="#fff0dc"]; event [label="EVENT\nRecheck on each edge",fillcolor="#fff0dc"];
+ fail [label="FAULT\nLatch code; release OE",fillcolor="#fde7e6",color="#d58b83"];
+ reset -> idle;idle -> idle [label="LOAD"];idle -> issue [label="START"];issue -> idle [label="HALT"];
+ issue -> issue [label="action, D=1\nretire PC"];issue -> hold [label="action, D>1"];
+ hold -> hold [label="remaining > 1"];hold -> issue [label="remaining = 1\nretire PC"];
+ issue -> event [label="blocked, budget left"];event -> event [label="still blocked\nbudget left"];event -> issue [label="match, D=1"];event -> hold [label="match, D>1"];
+ issue -> fail [label="trap"];event -> fail [label="trap / timeout"];hold -> fail [label="timestamp wrap"];idle -> fail [label="invalid start / load"];
+ fail -> reset [style=dashed,label="recovery"]; {rank=same;hold;event;}
+}
