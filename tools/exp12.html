@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PinSeq24 · 每筆通訊消耗多少能量？</title>
+<style>
+:root{--bg:#f3f4ef;--ink:#102e30;--muted:#4b6262;--paper:#fff;--line:#dce3dc;--teal:#00766b;--amber:#ebac4c;--blue:#456eaa;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1190px;margin:auto;padding:28px 32px 56px}a{color:var(--teal);text-underline-offset:3px}
+p,h1,h2,h3{margin:0}h1{font-size:clamp(26px,4vw,43px);line-height:1.3;letter-spacing:-.032em;margin:26px 0 12px}h2{font-size:22px;line-height:1.45;letter-spacing:-.02em}h3{font-size:15px}button,select{cursor:pointer;color:inherit;font:inherit;min-height:36px;border-radius:7px;background:#fff;border:1px solid #cad6d0;padding:5px 12px}button:hover,select:hover{border-color:var(--teal)}button.active{background:var(--ink);border-color:var(--ink);color:white}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ebac4c;outline-offset:3px}
+.flex,.bar,.field,.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.top{font:600 13px var(--mono);letter-spacing:.065em}.tag{font-weight:650;display:inline-block;color:#006354;background:#ddf1e6;border-radius:30px;padding:4px 12px}.lead{max-width:860px;color:var(--muted);font-size:16px}.bar{margin:24px 0 16px}.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{font-size:14px;font-weight:600}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}.eyebrow{font:600 12px var(--mono);color:var(--teal);letter-spacing:.065em;display:block;margin-bottom:8px}.band{display:grid;grid-template-columns:1.05fr 1fr 1.25fr;gap:1px;border-radius:14px;background:#426061;overflow:hidden}.band section{padding:20px 24px;background:var(--ink);color:white}.band small,.band p{color:#d3e4e1;font-size:13px}.band strong{font:600 clamp(24px,3vw,34px)/1.45 var(--mono);display:block;letter-spacing:-.05em}.band i{font:500 14px system-ui;color:#bfdfd8;margin-left:6px}.band section:last-child strong{color:#ffc773}
+.grid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:16px;margin:16px 0}.muted,small{font-size:13px;color:var(--muted)}.field{margin:15px 0;justify-content:flex-start}.choice{max-width:100%;font-weight:550}.chart{margin-top:16px}.line{width:100%;display:grid;grid-template-columns:115px 1fr 90px;gap:10px;text-align:left;align-items:center;border:1px solid transparent;border-radius:6px;background:transparent;padding:4px 5px;line-height:1.4;font-size:13px}
+.line[aria-pressed=true]{background:#eef6f3}.line strong{font:600 13px var(--mono);text-align:right}.track{height:13px;background:#eff2ed;border-radius:3px;display:flex;overflow:hidden}.track b{display:block}.track b:nth-child(1),.sq.i{background:var(--teal)}.track b:nth-child(2),.sq.s{background:var(--amber)}.track b:nth-child(3),.sq.l{background:var(--blue)}.track b.en{background:var(--blue)}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0}.sq{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.pair{border-collapse:collapse;width:100%;font-size:14px}.pair td,.pair th{padding:9px 4px;border-bottom:1px solid var(--line);font-weight:500;text-align:right}.pair th:first-child,.pair td:first-child{text-align:left;color:var(--muted)}.pair th{font-weight:650}.pair tbody tr:last-child td{font-weight:700}.delta{padding:15px 16px;border-radius:9px;background:#eff6f3;margin:15px 0 11px}.delta strong{font-size:18px}.delta p{font-size:14px;margin-top:4px}.note{font-size:14px;color:var(--muted);margin-top:10px}.info{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:17px 0 0}.mini{font-weight:650;font-size:16px}.unit{font:13px var(--mono);letter-spacing:0}
+summary{cursor:pointer;font-weight:650}.overflow{overflow:auto;margin-top:12px}.overflow table{font-size:13px;white-space:nowrap;width:100%;border-collapse:collapse}th,td{text-align:right;padding:8px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted)}td:first-child,th:first-child{text-align:left}details{margin-top:14px}li+li{margin-top:8px}code{font-family:var(--mono);overflow-wrap:anywhere}.bottom{font-size:13px;color:var(--muted);margin-top:20px}#caseDetail{margin-top:11px;padding-top:12px;border-top:1px solid var(--line);min-height:80px}.quiet{color:var(--muted);font-size:13px}.bigNum{font-family:var(--mono);font-weight:650}
+@media(max-width:890px){main{padding:20px}.grid{grid-template-columns:1fr}.band section{padding:14px}.band strong{font-size:22px}.band i{font-size:12px}.card{padding:20px}}
+@media(max-width:560px){main{padding:14px}.card{padding:16px}.band{grid-template-columns:1fr 1fr}.band section:last-child{grid-column:1/3}.band section{padding:12px 10px}.band strong{font-size:18px}.line{grid-template-columns:91px 1fr 74px;padding:3px;gap:6px;font-size:12px}.line strong{font-size:12px}.pair td,.pair th{font-size:12px;padding:8px 1px}.info{grid-template-columns:1fr}.top{font-size:11px}.lead{font-size:14px}.tabs button{font-size:13px;padding:6px 9px}.band small,.band p{font-size:12px}h2{font-size:20px}.field{margin:13px 0}}
+@media print{main{padding:0}.card,.band{break-inside:avoid}.grid{display:block}.card{margin:14px 0}body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<main>
+<header>
+<div class="top"><span>PinSeq24　/　EXPERIMENT 12</span><span class="tag">RTL ↔ GL　MATCH</span></div>
+<h1>同一顆晶片，每傳一個 byte 要多少能量？</h1>
+<p class="lead">固定硬體和約 60 MHz 的時鐘，從閘級波形計算每條網路的切換次數和高電位時間。切換製程角落，再比較通訊時間、資料模式和指令排程如何影響能量。</p>
+</header>
+<div class="bar"><div class="tabs" id="corners" aria-label="PVT"></div><span id="ref" class="muted"></span></div>
+<div id="stats" class="band" aria-live="polite"></div>
+<div class="grid">
+<section class="card">
+<div class="eyebrow">01　/　WORKLOAD</div><h2>各種負載的成本</h2>
+<div class="field"><div class="tabs" id="metric"></div></div>
+<div id="legend" class="legend"></div>
+<div id="chart" class="chart"></div>
+<p class="quiet" id="scale"></p>
+<div id="caseDetail"></div>
+</section>
+<section class="card">
+<div class="eyebrow">02　/　PAIRED TEST</div><h2>只改變一個測試條件</h2>
+<div class="field"><select class="choice" id="pair" aria-label="選擇對照實驗"></select></div>
+<table class="pair" id="measure"></table>
+<div class="delta" id="reading" aria-live="polite"></div>
+<p id="why" class="note"></p>
+<p class="note">能量包含時鐘持續運轉的成本。以 8 個 TX payload bytes 為分母，SPI 同時收到的資料不重複計數。</p>
+</section>
+</div>
+<section class="card">
+<div class="eyebrow">03　/　METHOD</div>
+<h2>如何讀這些估值</h2>
+<div class="info">
+<div><p class="mini">先劃定範圍，再計算能量</p>
+<p class="note">每組通訊從 START 確認後第一拍開始，含 P7 選擇脈衝、協定切換和最後的 FINISH 釋放。預填 TX FIFO、讀回 RX 與初始載入另計。主機重載與待機沒有 payload，故只列功率和區間總能量。</p>
+<p class="note"><code>nJ/byte = mW × cycles × 0.016666 µs ÷ 8</code></p></div>
+<div><p class="mini">同一套連線，三組 Liberty</p>
+<p class="note">IHP CMOS5L，採用同次 GDS 的 nominal SPEF 與 SDC。三組角落共用功能閘級活動，時脈週期 16.666 ns。OpenSTA 估值不含 SDF 延遲造成的毛刺、板上負載、外接上拉、RP2350 或實體量測。</p>
+<p id="quality" class="note"></p></div>
+</div>
+</section>
+<details class="card" open><summary>完整數據表　·　當前角落</summary>
+<div class="overflow"><table id="raw"></table></div>
+<p class="note">功耗組成可按 internal、switching、leakage 拆分，也可按元件類型拆分。兩種分類都包含時鐘，請分開閱讀。「其他切換」僅扣掉 <code>clk</code> 和 <code>clknet_*</code> 的切換，不能視為功率。</p></details>
+<details class="card"><summary>重現條件與已知限制</summary>
+<ul><li>Exp 11 版本 <a id="source">dd78e8ef</a>，<a href="https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/51737044507">GDS run 51737044507</a>。三批 RTL 與閘級模擬每側共 102,289 拍，包含初始化和讀回。</li>
+<li>暖機先寫滿 128 個記憶體位置，使用 TX 和 RX 的全部 8 個槽位。量測排除初始未知狀態。所有時窗檢查時鐘轉換次數及 50% duty。</li>
+<li>9 個未標註輸出全為刻意懸空的 <code>clkload0…8</code>，已逐一對照網表。未標註清單一旦改變便停止分析。</li>
+<li>原流程的無波形功率僅供參考。不同工具和活動假設也會造成差異。單次模擬不能量化製程分散或功耗估算誤差。極小差值只描述本組向量。</li>
+<li>待機仍有時鐘。SPI 間隔和 I²C 延展並未修改目標位元率。所有結果均來自特定資料和初始狀態，不能推廣到任意程式。</li></ul>
+<pre id="facts" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+<footer class="bottom flex"><span>PinSeq24 · 8 × 4 tiles · 128 × 24-bit IMEM</span><span>Functional GL · Nominal RC · OpenSTA</span></footer>
+</main>
+<script>
+'use strict';
+const d=__DATA12__;
+const $=id=>document.getElementById(id);
+let corner='TT',metric='energy',chosen='SPI';
+const labels={SPI:'SPI',Halt:'HALT',Wait:'WAIT',Reload:'重載 102 字',UART:'UART',SPI_zero:'SPI 全零',SPI_toggle:'SPI 交替位元',SPI_gap:'SPI 加間隔',Mixed:'交錯傳送',Grouped:'分組傳送',I2C:'I²C',I2C_stretch:'I²C 延展',SPI_expanded:'SPI 展開版'};
+const notes={SPI:'Mode 0，半週期 8 拍，8 個 TX 和 8 個 RX bytes 同時傳輸。',Halt:'已執行 HALT RELEASE，輸出關閉。外部時鐘持續運轉。',Wait:'P7 保持低電位，在 256 拍超時前取 192 拍。',Reload:'包含 CLEAR、擴充定址指令與 102 個字的 6 個 nibble 傳輸。重載既有內容。',UART:'每個 byte 以 8N1 傳送，位元長度固定 60 拍。',SPI_zero:'MOSI 與 MISO 全部為 0x00。',SPI_toggle:'MOSI 與 MISO 全部為 0xAA。',SPI_gap:'在 7 個相鄰請求之間各多等 128 拍。',Mixed:'UART、SPI、I²C、UART、SPI、I²C、UART、SPI，共切換 7 次。',Grouped:'保留相同資料，依序分為 3 筆 UART、3 筆 SPI 和 2 筆 I²C，共切換 2 次。',I2C:'0x50 寫入，每次各發地址及 1 個 payload，目標回覆 ACK。',I2C_stretch:'每筆操作於第 5 個 SCL 低電位額外等待 120 拍。',SPI_expanded:'把 SPI 的多拍操作拆成 1 拍操作和多個 DELAY 1，程式增至 119 字。'};
+const opts=[
+['指令排程 · 相同 SPI 波形','原版使用指令內建的持續時間。展開版多用 17 個指令字，執行時間相同。兩者從相同的暖機流程開始，完整腳位序列逐拍吻合。差異包含程式內容和執行排程的影響。'],
+['SPI · 增加請求間隔','各增加 128 拍，共 896 拍。即使平均功率下降，額外的等待也會消耗能量。'],
+['SPI · 全零與交替位元','只替換 MOSI 和 MISO 的資料模式，兩組各傳 8 bytes，均為 1,401 拍。'],
+['I²C · SCL 時鐘延展','每筆在第 5 個低電位額外等待 120 拍。8 筆合計增加 960 拍，約 16 µs。'],
+['混合協定 · 交錯與分組','相同的 8 筆請求，交錯與分組各耗 8,755 拍。順序、計時器相位和先前的資料狀態都可能影響微小差異。'],
+['待機 · HALT 與 WAIT','兩個時窗長度不同，僅比較平均功率。HALT 釋放輸出而時鐘仍繼續切換。']
+];
+const num=(n,k=3)=>n===''?'—':Number(n).toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k});
+const sign=(x,k=3)=>(x>0?'+':'')+num(x,k);
+const row=n=>d.rows.find(r=>r.pvt===corner&&r.name===n);
+const btn=(t,val,cur)=>'<button type="button" data-v="'+val+'" aria-pressed="'+(cur===val)+'" class="'+(cur===val?'active':'')+'">'+t+'</button>';
+const stat=(title,value,unit,foot)=>'<section><small>'+title+'</small><strong>'+value+'<i>'+unit+'</i></strong><p>'+foot+'</p></section>';
+$('source').href='https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/commit/'+d.commit;
+$('facts').textContent=d.source+'\nOpenSTA '+d.opensta+'\nPinSeq24 '+d.commit;
+$('pair').innerHTML=opts.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join('');
+function comparison(){
+ const idx=Number($('pair').value),p=d.pairs.filter(x=>x.pvt===corner)[idx],a=row(p.reference),b=row(p.variant);
+ const cells=[['程式字數',...([a,b].map(x=>d.windows[x.name].words))],['時脈數',num(a.cycles,0),num(b.cycles,0)],['時間 µs',num(a.duration_us),num(b.duration_us)],['其他切換 / 拍',...[a,b].map(x=>num(d.activity[x.name].other_tc_per_cycle,2))],['平均功率 mW',num(a.total_mW,5),num(b.total_mW,5)],['區間能量 nJ',num(a.energy_nJ),num(b.energy_nJ)],['nJ/byte',num(a.nJ_per_byte,5),num(b.nJ_per_byte,5)]];
+ $('measure').innerHTML='<thead><tr><th>量測項目</th><th>'+labels[a.name]+'</th><th>'+labels[b.name]+'</th></tr></thead><tbody>'+cells.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ $('reading').innerHTML='<strong>'+(a.bytes?'每 byte 能量 '+sign(p.delta_energy_pct):'平均功率 '+sign(p.delta_total_pct))+'%</strong><p>'+(p.same_pins?'逐拍腳位相同 · ':'')+(a.bytes?'平均功率 '+sign(p.delta_total_pct)+'%　時間 '+sign(p.delta_cycles,0)+' 拍':'無傳輸資料，故不計算每 byte 能量。')+'</p>';
+ $('why').textContent=opts[idx][1];
+}
+function plot(){
+ const en=metric==='energy',list=d.rows.filter(x=>x.pvt===corner&&(!en||x.bytes)),v=x=>en?x.nJ_per_byte:x.total_mW;
+ const maximum=Math.ceil(Math.max(...list.map(v))/5)*5;
+ $('metric').innerHTML=btn('能量 nJ/byte','energy',metric)+btn('平均功率 mW','power',metric);
+ $('legend').innerHTML=en?'<span><i class="sq l"></i>每個有效 TX byte 的總能量</span>':['Internal','Switching','Leakage'].map((x,i)=>'<span><i class="sq '+['i','s','l'][i]+'"></i>'+x+'</span>').join('');
+ if(!list.some(r=>r.name===chosen))chosen='SPI';
+ $('chart').innerHTML=list.map(r=>{
+   const bars=en?[v(r)]:[r.internal_mW,r.switching_mW,r.leakage_mW];
+   return '<button class="line" aria-pressed="'+(r.name===chosen)+'" data-v="'+r.name+'"><span>'+labels[r.name]+'</span><span class="track">'+bars.map(b=>'<b class="'+(en?'en':'')+'" style="width:'+100*b/maximum+'%"></b>').join('')+'</span><strong>'+num(v(r),en?2:4)+'</strong></button>'
+ }).join('');
+ $('scale').textContent='線性刻度 0 – '+maximum+(en?' nJ/byte，省略無資料的三個時窗。':' mW。')+'點選負載查看內容。';
+ const r=row(chosen);
+ $('caseDetail').innerHTML='<h3>'+labels[r.name]+'　<span class="unit">'+num(r.cycles,0)+' cycles　'+num(r.duration_us)+' µs</span></h3><p class="note">'+notes[chosen]+'</p>';
+}
+function refresh(){
+ $('corners').innerHTML=d.baselines.map(b=>btn(b.pvt+'　'+b.voltage_V.toFixed(2)+' V　'+b.temperature_C+' °C',b.pvt,corner)).join('');
+ const base=d.baselines.find(r=>r.pvt===corner),s=row('SPI'),h=row('Halt');
+ $('ref').textContent='原 GDS 流程估算　'+num(base.libre_lane_mW,4)+' mW';
+ $('stats').innerHTML=stat('SPI 每個有效 byte',num(s.nJ_per_byte),'nJ','8 筆共 '+num(s.duration_us)+' µs')+
+ stat('HALT · 時鐘開啟',num(h.total_mW),'mW','約為 SPI 平均功率的 '+num(100*h.total_mW/s.total_mW,1)+'%')+
+ stat('SPI 展開版相對原版',sign(d.pairs.find(x=>x.pvt===corner&&x.variant==='SPI_expanded').delta_energy_pct),'%','兩組皆為 1,401 拍 · 腳位相同');
+ $('quality').textContent='每個時窗含 23,613 條網路，'+num(s.saif_pins,0)+' 個腳位有活動標註。原始 GDS 在此角落的 setup / hold slack 為 +'+num(base.signoff_setup_ns,4)+' / +'+num(base.signoff_hold_ns,4)+' ns。';
+ $('raw').innerHTML='<thead><tr>'+['工作負載','拍數','消耗時間 µs','Internal mW','Switching mW','Leakage mW','總功率 mW','能量 nJ','nJ/byte'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+d.rows.filter(r=>r.pvt===corner).map(r=>'<tr>'+[labels[r.name],num(r.cycles,0),num(r.duration_us),num(r.internal_mW,4),num(r.switching_mW,4),num(r.leakage_mW,4),num(r.total_mW,4),num(r.energy_nJ),num(r.nJ_per_byte,4)].map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ plot();comparison()
+}
+for(const id of ['corners','metric','chart']) $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.v;if(id==='corners'){corner=x;refresh()}else{if(id==='metric')metric=x;else chosen=x;plot()}$(id).querySelector('[data-v="'+x+'"]').focus({preventScroll:true})};
+$('pair').onchange=comparison;refresh();
+</script>
+</html>

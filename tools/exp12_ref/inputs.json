@@ -1,0 +1,55 @@
+{
+  "frozen": "58563ba3cfada759ec174ca2beb7d2ce35426bbee5eff1823ac5af1266d51027",
+  "shared": {
+    "info.yaml": "8db6c30dcd63785fffaa61ebf707108ba84b87f223aced32026e9c79837eeade",
+    "src/config.json": "903f2331e307e6f36385efaafb4f5fe49740afa81625eb9ff383e465d44b88e1",
+    "src/fifo8_pnr.sdc": "e352c85493cc1b1583c88394ed102016164ada075562e2dc985757741c8af39e",
+    "src/fifo8_signoff.sdc": "2d25b346a63f987806a8c22be0067dedb80f6b9c86b0482757c2780449dfe203",
+    "src/pinseq24.sv": "e166672d1296170affd1d0bbe2213a135a9015cdeb821c98ed2f1f3544a891ce",
+    "src/pinseq24.svh": "2d3fc0667bee2dc9df700dc1a3c19a4d85d9f470aaa5a2ad6945a977c44dffdb",
+    "src/pinseq_fifo8.sv": "ebc1f707494df1e4687301e48bedfd4b62f4f6c72a849f34eaf78b6da1044672",
+    "src/pinseq_host.sv": "868a97bdd333e93e8eb69d0cf31bb851ab26455bef7e856697c0936fdf36c195",
+    "src/tt_um_pj_pinseq24.v": "cbba66179a84d535313d17ae91c5514da2e7ab2f22945014f6880ee4e8164e97",
+    "tools/asm24.py": "4b94a0c18bdbe736306eed7b45c788ccb48fa3f4e8684b571cdcb6ecf281a828",
+    "tools/timing24.py": "8c3127cba285febef93cef27e44044af8d3f9fd8a4e43dce866597483b7d90dd",
+    "tools/paths24.py": "c60ca3624afa6bc49edb311ff4ba34bcc39b87ba9b62c64d473ae5cc19e3e980",
+    "tools/run_exp8.py": "2cb1616123b9f5c7bb3ad757c1cf6941ea2edb46dd33512e7d514eaa62da57d4",
+    "tools/mix11.py": "36fe841012cb61c9ecc51a087eda4dea79a71431a023a98a110779590299dba3",
+    "tools/audit11.py": "5441b2415b7a0265d3302fcb080e1a76fe248af759d102876f1a318bf3f6cc0f",
+    "programs/mix11.asm": "8274dfdea1030bc7c9c2090b37500cd535bb4fc25e723b8344fe1c356ee12926"
+  },
+  "physical": {
+    "commit_id.json": "8c2b3336ef64df89295f710f1913df5e0328defa00587dcb7457272656d3afc5",
+    "design.sdc": "f583e7354d67fe51ac76437df8d7840db400a7373bc01cc522e62a97507cdcb3",
+    "design.spef": "5b0cfda08577a5812c7b0fa52e0c0a8cc1bafc4ff26ff4848679dc9961e43ff2",
+    "fast_1p32V_m40C.lib": "af12d75a72d19648fa690027d29843fbae550aa91f4e40dd3339c7116d6e425d",
+    "fast_1p32V_m40C.power.rpt": "35cd779dda6b91ffe5b52abe6ef826aadac1422556025e75023955ab8a4fcca5",
+    "gate_level_netlist.v": "03e0db7307534dd2186cfd8ca34d05759afc76d432a4c6b3ca967510d8868294",
+    "metrics.csv": "2a4f7105825fb4dc57ff0336a1fc1f68cb9f8094515f9e2663dcfd7d09258e1c",
+    "pdk.json": "971fb275511dff2f0b016e85a2a16ffd582251774f7fd24c9f81f94adf9b02e1",
+    "sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+    "slow_1p08V_125C.lib": "3ee222c580ba33acb2131ac2bf224ff8ee9700751835b73aaec72b670bb31d3c",
+    "slow_1p08V_125C.power.rpt": "881f1549023dfd28a6dc2bc1baa9142155ade5d7f0664d348ae3e0caf6b3b4b8",
+    "typ_1p20V_25C.lib": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+    "typ_1p20V_25C.power.rpt": "040fcaf2ef2cf35ed6d3a44042914a3e05937fd276b090b9186665d66e7751ca"
+  },
+  "commit": "dd78e8ef125324c71e43b0524c408afe04499458",
+  "gds_run": 51737044507,
+  "pdk_commit": "e73adb4045731ddec21634146d536380057f6a26",
+  "opensta_commit": "80ffd6de1bec95ecd3b2db9fecfd841543eb8b07",
+  "clock_ps": 16666,
+  "simulator": "Icarus Verilog 13.0 (stable) (v13_0-dirty)",
+  "sdf": false,
+  "artifacts": {
+    "tt_submission": {
+      "id": 17832373689,
+      "sha256": "897718e30c4bc5f6f750f448bb00db679461e50ab44cae816d04d760d799d451"
+    },
+    "GDS_logs": {
+      "id": 17831873522,
+      "sha256": "30799b0e4e132c52f361c6e3686a87b91d358f6efd8939109fd47d8067e25596"
+    }
+  }
+}

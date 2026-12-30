@@ -1,0 +1,76 @@
+name: PinSeq24 Exp 12
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/exp12.yaml'
+      - 'programs/mix11.asm'
+      - 'test/tb_power12.sv'
+      - 'test/exp12_checks.py'
+      - 'tools/*12.*'
+      - 'tools/exp12_ref/**'
+      - 'tools/mix11.py'
+      - 'tools/audit11.py'
+      - 'tools/asm24.py'
+      - 'src/**'
+permissions:
+  contents: read
+jobs:
+  rtl:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Simulate and check the 13 windows
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+          python3 test/exp12_checks.py
+          python3 tools/run_exp12.py --rtl --out test/sim_build/exp12-rtl
+          cat test/sim_build/exp12-rtl/status.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pinseq24-exp12-rtl
+          path: test/sim_build/exp12-rtl
+  power:
+    needs: rtl
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[power12]')
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Fetch pinned Exp 11 physical inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17831873522/zip" > "$RUNNER_TEMP/logs.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17832373689/zip" > "$RUNNER_TEMP/submission.zip"
+          python3 tools/prepare12.py --logs "$RUNNER_TEMP/logs.zip" --submission "$RUNNER_TEMP/submission.zip" --out "$RUNNER_TEMP/bundle"
+      - name: Build pinned OpenSTA and install Icarus
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog build-essential cmake bison flex swig automake libtool tcl8.6-dev libeigen3-dev libfmt-dev zlib1g-dev
+          JOBS=3 bash tools/build_sta12.sh "$RUNNER_TEMP/eda"
+      - name: Run gate replay and fresh power analysis
+        run: |
+          python3 tools/run_exp12.py --all --bundle "$RUNNER_TEMP/bundle" --sta "$RUNNER_TEMP/eda/build/sta" --jobs 2 --out test/sim_build/exp12-power
+          cat test/sim_build/exp12-power/status.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pinseq24-exp12-power
+          path: test/sim_build/exp12-power
