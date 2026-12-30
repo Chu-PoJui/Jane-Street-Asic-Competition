@@ -63,7 +63,7 @@ jobs:
       - name: Build pinned OpenSTA and install Icarus
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog build-essential cmake bison flex swig automake libtool tcl8.6-dev libeigen3-dev libfmt-dev zlib1g-dev
+          sudo apt-get install -y iverilog build-essential cmake bison flex libfl-dev swig automake libtool tcl8.6-dev libeigen3-dev libfmt-dev zlib1g-dev
           JOBS=3 bash tools/build_sta12.sh "$RUNNER_TEMP/eda"
       - name: Run gate replay and fresh power analysis
         run: |
