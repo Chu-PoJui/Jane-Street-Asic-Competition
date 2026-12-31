@@ -4,6 +4,8 @@ on:
     paths:
       - 'host/**'
       - 'test/check_host_loader.py'
+      - 'test/try_custom.py'
+      - 'tools/custom8.py'
       - 'test/tb_host_loader.sv'
       - 'src/**'
       - 'tools/asm24.py'
@@ -21,3 +23,8 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y iverilog
       - run: python3 test/check_host_loader.py
+      - name: Load a custom binary and check its digital peer
+        run: |
+          python3 tools/custom8.py cafebabe --setup 6 > "$RUNNER_TEMP/custom.asm"
+          python3 tools/asm24.py "$RUNNER_TEMP/custom.asm" -o "$RUNNER_TEMP/custom.bin"
+          python3 test/try_custom.py "$RUNNER_TEMP/custom.bin" cafebabe --setup 6 --reply 0x3c

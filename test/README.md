@@ -1,47 +1,37 @@
-# Sample testbench for a Tiny Tapeout project
+# Run PinSeq24 in simulation
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+Run from the repository root on Linux or WSL. The top-level module and HDL sources are already selected in [Makefile](Makefile) and [tb.v](tb.v). Use Python 3.10+, GNU Make and a matching Icarus Verilog compiler/runtime. The examples below were exercised with Python 3.12 and Icarus 13.
 
-## Setting up
+## First run without cocotb
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
-
-```sh
-make -B
+```bash
+python3 test/check_host_loader.py
+python3 tools/custom8.py cafebabe --setup 6 > /tmp/custom.asm
+python3 tools/asm24.py /tmp/custom.asm -o /tmp/custom.bin
+python3 test/try_custom.py /tmp/custom.bin cafebabe --setup 6 --reply 0x3c
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+The last command loads your binary into the actual RTL through the public host interface. A digital peer acknowledges eight requests and supplies one response bit per symbol. Expect `PASS | 53 words | symbols=cafebabe | setup>=6 clocks | RX=0x3c`. Change the symbols and setup time in the generator and the checker together. To exercise a negative control, keep this binary and change just the checker's setup argument to 5. The first data transition should fail its timing check. Unchanged symbols only provide a lower bound on setup time. [Protocol details](../docs/exp8.md).
 
-Then run:
+## Full default regression
 
-```sh
-make -B GATES=yes
+```bash
+python3 -m venv test/.venv
+source test/.venv/bin/activate
+python3 -m pip install -r test/requirements.txt
+python3 test/check_i2c_images.py
+python3 test/check_imem128.py
+(cd test && make -B && python3 -m cocotb_tools.check_results results.xml)
 ```
 
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
+Expect 50 tests, all passing, no skips. Use a clean shell without test filters. The host-driver checks above and the [dedicated experiment campaigns](../docs/verification.md) run separately. For waveform inspection, open `test/tb.fst` in GTKWave or Surfer.
 
-```sh
-make -B FST=
+## Functional gates
+
+Use the hosted [GDS workflow](../.github/workflows/gds.yaml) or copy the matching routed Verilog netlist from the tt_submission artifact to `test/gate_level_netlist.v`. Use the corresponding IHP PDK under `$PDK_ROOT/ihp-sg13cmos5l` and matching Icarus 13 / vvp 13. From the root with the same Python environment active, run
+
+```bash
+(cd test && make -B GATES=yes && python3 -m cocotb_tools.check_results results.xml)
 ```
 
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+Expect 50 functional gate tests. The generated waveform and XML replace the previous ones. These simulations use no SDF. See [physical timing](../docs/physical-design.md) for the separate STA results.

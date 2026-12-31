@@ -31,7 +31,7 @@ D is the requested duration in cycles; the encoded value is D−1. P is a GPIO i
 | 18 | `PUSH [WAIT]` | [0] 0/1 | Enqueue RX register; fault or bounded wait when full |
 | 19 | `BGEW N label` | [18:6] N, [5:0] low A | Same as 16, destination 64–127; extended mode only, assembler selects automatically |
 
-For OUTM/DIRM/ODM, mask=0 leaves all selected register bits unchanged; SETIO is a full direction/value assignment, not a masked assignment. LDI N is 0–255. CMPW N is 0–65,535, BGEW N is 0–8,191. The encoded GPIO/shift/WAIT duration is 1–4,096 clocks, mask instruction duration is 1–8, DELAY and TMO are 1–65,536. TMO itself occupies one clock; its operand is a budget rather than its execution duration.
+For OUTM/DIRM/ODM, mask=0 leaves all selected register bits unchanged; SETIO is a full direction/value assignment, not a masked assignment. LDI N is 0–255. CMPW N is 0–65,535, BGEW N is 0–8,191. The encoded GPIO/shift/WAIT duration is 1–4,096 clocks, mask instruction duration is 1–8, DELAY and TMO are 1–65,536. START initializes the timeout budget to 65,536 checks. TMO itself occupies one clock, and its operand is a budget rather than its execution duration.
 
 | EVENT code | Meaning | CAP code | Meaning |
 | ---: | --- | ---: | --- |

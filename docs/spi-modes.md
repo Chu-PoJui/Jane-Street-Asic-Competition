@@ -16,7 +16,7 @@ bash tools/run_spi_lab.sh --spi-only
 bash tools/run_spi_lab.sh
 ```
 
-The short run selects three SPI tests. The full run also checks the frozen binaries, branch encodings, I²C images and the 25 existing cocotb cases. Expect 28 passes with zero failures or skips. Each run replaces the local waveform and results. To zoom into just this experiment, run the short command last and open `gtkwave test/tb.fst`.
+The short run selects three SPI tests. The full run checks the frozen binaries, branch encodings, I²C images and the [current regression](../test/README.md). The original Experiment 4 suite had 28 cases. The integrated suite now has 50. Each run replaces the local waveform and results. To zoom into just this experiment, run the short command last and open `gtkwave test/tb.fst`.
 
 | Output | What to check |
 |---|---|

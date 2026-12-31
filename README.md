@@ -4,6 +4,8 @@
 
 PinSeq24 is an open-source digital ASIC for the Jane Street Protocol Emulator ASIC Competition. A compact 24-bit ISA combines atomic GPIO operations, cycle delays, event waits, shifts, bounded loops, FIFO streaming and timestamp capture. Programs are loaded after fabrication, so different protocols, conditional responses and deliberately abnormal waveforms can use the same hardware. Timing contracts, independent protocol monitors, formal proofs and physical implementation are part of the design.
 
+**[Try a custom handshake](#add-a-new-protocol-without-touching-rtl)** · [Run the tests](test/README.md) · [Browse verified build evidence](docs/reviewed-build.md)
+
 ![PinSeq24 architecture](docs/figures/architecture.svg)
 
 ## At a glance
@@ -23,7 +25,7 @@ PinSeq24 is an open-source digital ASIC for the Jane Street Protocol Emulator AS
 ### Demonstrated capabilities
 
 - **Cycle-deterministic execution and event-driven response.** A single 16-word program classifies input pulses and drives one of three outputs, five clocks after the first sampled falling edge. A timing-aware assembler balances paths and accounts for loop overhead. [Responder](docs/responder.md) · [Timed assembly](docs/timing24.md)
-- **Protocol flexibility on frozen hardware.** New microprograms implement additional line codes, buses, scan chains and a custom handshake. A 102-word integrated image executes 16,384 transfers with 10,899 protocol changes from one START. [Extensibility](docs/exp8.md) · [Stress test](docs/exp11.md)
+- **Protocol flexibility on frozen hardware.** New microprograms implement additional line codes, buses, scan chains and a custom handshake. A 102-word integrated image executes 16,384 transfers with 10,899 protocol changes from one START. External pulses select the protocol and the host services the FIFOs. [Extensibility](docs/exp8.md) · [Stress test](docs/exp11.md)
 - **Verification-oriented programming.** Inject malformed timings, extra/missing clocks and corrupt data; test fault detection and recovery with independent pin-level checkers. Formal induction, mutation controls and targeted RTL/gate comparison complement nominal protocol tests. [Fault injection](docs/spi-faults.md) · [Verification](docs/verification.md)
 
 ## Protocol demonstrations
@@ -69,7 +71,10 @@ The assembler emits three little-endian bytes for each word. For a custom four-b
 ```bash
 python3 tools/custom8.py 938f1c6a --setup 4 > /tmp/custom.asm
 python3 tools/asm24.py /tmp/custom.asm -o /tmp/custom.bin
+python3 test/try_custom.py /tmp/custom.bin 938f1c6a --setup 4
 ```
+
+Expect `PASS | 53 words | symbols=938f1c6a | setup>=4 clocks | RX=0x96`. The last command loads that exact binary through the host interface into the top-level RTL. A simulated peer checks data and REQ timing and returns one bit per handshake. Python and Icarus suffice. To try a different transfer, replace `938f1c6a` with `cafebabe` and use `--setup 6` in both commands that take these arguments. [More examples and a negative control](test/README.md).
 
 Change the symbols, setup time or program, reload the image and attach a compatible peer. See [Experiment 8](docs/exp8.md) for the corresponding test and expected behavior. For instructions that schedule edge timing automatically, use [timing24.py](tools/timing24.py) and [its contract syntax](docs/timing24.md). Opcode definitions, binary fields and fault behavior are documented in the [ISA](docs/isa.md).
 
@@ -89,13 +94,13 @@ A passing fault campaign confirms the expected outcomes, including deliberately 
 
 ## Physical implementation
 
-The established baseline is [b497bc56](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/commit/b497bc56e10a69623372e6d60099db2ba86f58f8):
+The [reviewed build](docs/reviewed-build.md) records the exact GDS, test results and checksums for ac902572. The earlier engineering baseline is [b497bc56](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/commit/b497bc56e10a69623372e6d60099db2ba86f58f8):
 
 - [GDS, GL and hosted precheck](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/52707296154) — passing baseline jobs.
 - [Fresh Exp 12 RTL and power](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/actions/runs/52707296052) — passing baseline experiment jobs.
 - [Timing, PPA and flow changes](docs/physical-design.md) — all reported PVT corners, custom SDC and clock-tree/repair settings.
 
-These historical links identify their exact commit; the final documentation release must have a matching CI record. See [release preparation](docs/submission.md).
+Use the GDS workflow matching the revision selected for evaluation. See [release preparation](docs/submission.md).
 
 ## Documentation map
 

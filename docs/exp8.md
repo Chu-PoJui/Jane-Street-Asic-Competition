@@ -37,7 +37,7 @@ Open `test/sim_build/exp8/report.html` locally to inspect each edge. It embeds i
 
 The gate modes require the matching `ihp-sg13cmos5l` models under `PDK_ROOT` and the extracted top-level Verilog in `test/gate_level_netlist.v`. The reference uses Icarus 12 for RTL, Icarus 13 for gates, cocotb 2.1.0, Python 3.12 and the project Makefile. The netlist digest is recorded for each local gate run. Use the same PDK revision that generated the netlist. These are functional runs without SDF.
 
-The existing Actions workflows run all 38 earlier tests and the seven new short tests on push. Look for 45 passes in `test` and `gl_test` on the same commit. The GitHub test job also checks existing IMEM and I²C encodings. The full local sweep, the formal proof job, physical signoff and Tiny Tapeout precheck have independent results.
+Experiment 8 brought the suite to 45 tests. Experiment 9 added five bridge cases. The [integrated suite](../test/README.md) now covers 50 tests in each of `test` and `gl_test`. The GitHub test job also checks existing IMEM and I²C encodings. The full local sweep, the formal proof job, physical signoff and Tiny Tapeout precheck have independent results.
 
 ## 8A · Make a data-dependent pulse without a conditional branch
 

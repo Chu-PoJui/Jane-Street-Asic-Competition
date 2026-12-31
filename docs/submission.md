@@ -2,6 +2,10 @@
 
 This checklist prepares a traceable competition release. The competition form is completed separately after the release is verified. See the [Jane Street announcement](https://blog.janestreet.com/protocol-emulator-asic-competition/) and the current submission form for official requirements.
 
+## Reviewing an existing candidate
+
+The steps below document the original preparation from b497bc56. If the documentation is already present, skip the patch and branch creation instructions. Start with the [reviewed build](reviewed-build.md) and check the Actions runs against the exact revision under consideration. Review any further changes against ac902572. A commit SHA is sufficient for identifying the version. Branch promotion and tagging are optional.
+
 ## 1. Freeze the demonstrated hardware
 
 The established passing commit before documentation preparation is `b497bc56e10a69623372e6d60099db2ba86f58f8` on experiment/12-power. Use that snapshot as the starting point. The documentation update adds a host utility and its independent simulation test, and extends the Exp 12 push trigger to README/docs changes. The RTL, programs, ISA tools, physical constraints, Tiny Tapeout metadata and gds.yaml must remain unchanged.

@@ -71,7 +71,7 @@ make -B GATES=yes && python3 -m cocotb_tools.check_results results.xml
 python3 ../tools/compare_pads.py /tmp/pinseq-rtl.fst tb.fst
 ```
 
-The default regression has 15 existing cases and five I²C cases. The bus model resolves wired-AND inputs, changes target data 24 clocks after SCL falls and checks sensed wire edges, ACK ownership, bit timing, both queues and fault recovery. It exercises target NACK at write address, data and read address, stretching at multiple positions, an occupied SDA, stuck SCL, and all eight read lengths. A separate static sweep assembles 3,808 address, speed and length configurations. Static assembly does not exercise the wires.
+Experiment 2 added five I²C cases to the previous 15 tests. See the [current regression](../test/README.md). The bus model resolves wired-AND inputs, changes target data 24 clocks after SCL falls and checks sensed wire edges, ACK ownership, bit timing, both queues and fault recovery. It exercises target NACK at write address, data and read address, stretching at multiple positions, an occupied SDA, stuck SCL, and all eight read lengths. A separate static sweep assembles 3,808 address, speed and length configurations. Static assembly does not exercise the wires.
 
 For the single-reset demo add `COCOTB_TEST_MODULES=demo_reload` to both make invocations. The trace comparison includes timestamps, enable, host traffic and GPIO values at every falling edge outside reset. It checks those stimuli only. The gate simulation uses functional standard-cell models without SDF. Use the archived static timing reports for corner timing. No new layout or workload-specific power estimate is implied.
 
