@@ -1,0 +1,8 @@
+control,result
+reject_d1,PASS
+reject_short_payload,PASS
+missing_trigger_timeout,PASS
+ninth_push_fault_retention,PASS
+uncompensated_capture_detected,PASS
+replay_duration_mutation_detected,PASS
+replay_value_mutation_detected,PASS

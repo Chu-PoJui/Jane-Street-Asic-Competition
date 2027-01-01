@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Verification](verification.md) · [Physical design](physical-design.md)
 
-The research question is whether one small, cycle-deterministic instruction engine can replace several fixed protocol controllers, adapt to observed digital events and remain verifiable after physical implementation. This log distinguishes hardware exploration (Experiments 0–3) from later microprogram and verification experiments on the frozen hardware (4–12).
+The research question is whether one small, cycle-deterministic instruction engine can replace several fixed protocol controllers, adapt to observed digital events and remain verifiable after physical implementation. This log distinguishes hardware exploration (Experiments 0–3) from later microprogram and verification experiments on the frozen hardware (4–13).
 
 ## Hardware development
 
@@ -29,6 +29,7 @@ The physical baseline is [b497bc56](https://github.com/Chu-PoJui/Jane-Street-Asi
 | [10 · Noise and adaptive scheduling](exp10.md) | Can repeated pin samples and training improve robustness in software? | 19,968 RTL sampling frames over six schedules, 5,256 clean adaptive frames and 30 injected ones; 294 targeted paired gate frames, 218,291 sampled cycles, zero port differences. Intentional silent errors, bad stops and single/split noise failures remain part of the results. |
 | [11 · Integration stress](exp11.md) | Can UART, SPI and I²C run sequentially under sustained traffic and recovery? | 102-word image, 16,384 transfers in one load/START, 10,899 switches, 21,897,165 sampled cycles. 36/36 directed and 96/96 streaming following-transfer checks; 205,764 targeted paired gate cycles with zero port differences. [Reference results](evidence/exp11_status.txt). |
 | [12 · Workload energy](exp12.md) | Can instruction scheduling change energy while preserving external traces? | 102 vs 119 words; 1,401 identical SPI port samples, 102,289 port cycles per implementation; 13 windows × three PVT estimates. TT SPI 54.615 versus 57.635 nJ/payload byte using duration versus explicit-delay encodings. Functional gate activity and OpenSTA estimates, not silicon measurements. [Paired table](../tools/exp12_ref/comparison.csv). |
+| [13 · Waveform learning and replay](exp13.md) | Can sampled levels from an unfamiliar input generate a replay program on the unchanged release hardware? | 168 windows, 10,752 samples and 116,480 replay cycles with zero sample-grid/replay mismatches; nine targeted gate trials, 18,772 paired cycles, zero port differences. Finite 64-sample windows; off-grid and unresolved transitions are explicitly measured. |
 
 ## What the experiments establish
 

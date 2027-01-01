@@ -1,0 +1,5 @@
+Exp 13 RTL + TARGETED FUNCTIONAL GL PASS
+168 finite windows; 10752 samples; 116480 checked replay cycles; zero sample-grid and replay mismatches.
+10 single-pulse timestamp readbacks; 7 expected controls.
+Source-grid differences and hidden edges are reported, not treated as reconstruction success.
+9 paired GL trials, 18772 port cycles, zero differences; no SDF.

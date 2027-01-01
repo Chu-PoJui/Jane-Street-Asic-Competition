@@ -78,6 +78,10 @@ Expect `PASS | 53 words | symbols=938f1c6a | setup>=4 clocks | RX=0x96`. The las
 
 Change the symbols, setup time or program, reload the image and attach a compatible peer. See [Experiment 8](docs/exp8.md) for the corresponding test and expected behavior. For instructions that schedule edge timing automatically, use [timing24.py](tools/timing24.py) and [its contract syntax](docs/timing24.md). Opcode definitions, binary fields and fault behavior are documented in the [ISA](docs/isa.md).
 
+### Waveform learning and replay (Experiment 13)
+
+With the released hardware unchanged, the engine can sample an unfamiliar one-wire waveform into the eight-byte RX FIFO. A host-side generator compiles those captured bytes into a timed replay image. At D=2, unrolled code captures one sample every two clocks; at D>=3, a 15-word loop compensates FIFO/control overhead. See [the finite-window experiment](docs/exp13.md) for reproducible results and aliasing limits.
+
 ## Verification and reproducibility
 
 | Evidence | Reference result |
@@ -88,7 +92,7 @@ Change the symbols, setup time or program, reload the image and attach a compati
 | Multi-protocol stress | 21,897,165 sampled cycles in one long RTL stress run; 205,764 targeted paired gate cycles, zero port differences |
 | Workload energy | 102 vs 119 words; paired SPI traces identical, TT estimated energy 54.615 vs 57.635 nJ per payload byte |
 
-The [verification guide](docs/verification.md) contains commands and explicit proof/test scope. The [Experiment 0–12 index](docs/experiments.md) describes the research progression and links each lab's program, checker, results and limitations. [Compact reference evidence](docs/evidence/README.md) preserves selected tables.
+The [verification guide](docs/verification.md) contains commands and explicit proof/test scope. The [Experiment 0–13 index](docs/experiments.md) describes the research progression and links each lab's program, checker, results and limitations. [Compact reference evidence](docs/evidence/README.md) preserves selected tables.
 
 A passing fault campaign confirms the expected outcomes, including deliberately silent data errors where applicable. Functional gate replay is sampled digital comparison without SDF. The power numbers are activity-based estimates from a fixed routed design and nominal extracted parasitics, not measured silicon power.
 
