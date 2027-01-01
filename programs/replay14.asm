@@ -1,0 +1,5 @@
+COUNT 64
+repeat0: SETIO 0x81 128 2
+PIN 0 1 1
+LOOP repeat0
+HALT RELEASE

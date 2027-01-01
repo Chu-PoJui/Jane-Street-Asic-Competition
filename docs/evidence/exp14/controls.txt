@@ -1,0 +1,3 @@
+missing LOOP compensation detected
+wrong COUNT detected
+phase-correlated drift silently accepted (expected)

@@ -1,0 +1,6 @@
+Exp 14 FULL RTL + TARGETED GL PASS
+41 trials, 34 exact replays (8704 clocks), 6 budget rejections, 1 unstable rejection.
+Exact trials: 101 fresh passes vs 136 full interleaves, plus 8 calibration captures per trial.
+Exact trials: 1929 flat RLE words -> 1047 compiled words. 1794 fixed-D4 source mismatches -> 0 replay mismatches.
+Expected blind spot: phase-correlated drift passed duplicate calibration.
+6 RTL/GL pairs, 57869 port cycles, zero differences. No SDF.

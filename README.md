@@ -82,6 +82,10 @@ Change the symbols, setup time or program, reload the image and attach a compati
 
 With the released hardware unchanged, the engine can sample an unfamiliar one-wire waveform into the eight-byte RX FIFO. A host-side generator compiles those captured bytes into a timed replay image. At D=2, unrolled code captures one sample every two clocks; at D>=3, a 15-word loop compensates FIFO/control overhead. See [the finite-window experiment](docs/exp13.md) for reproducible results and aliasing limits.
 
+### Adaptive capture and replay compression (Experiment 14)
+
+For a repeatable, trigger-aligned source, the host interleaves captures to reconstruct a 256-clock window. It then selects the fewest fresh triggers that meet the error and memory budgets. Seven additional waveforms fit in 128 words when the compiler accounts for the clock cost of loops. See the [experiment and limits](docs/exp14.md) and [five-word replay program](programs/replay14.asm).
+
 ## Verification and reproducibility
 
 | Evidence | Reference result |
@@ -92,7 +96,7 @@ With the released hardware unchanged, the engine can sample an unfamiliar one-wi
 | Multi-protocol stress | 21,897,165 sampled cycles in one long RTL stress run; 205,764 targeted paired gate cycles, zero port differences |
 | Workload energy | 102 vs 119 words; paired SPI traces identical, TT estimated energy 54.615 vs 57.635 nJ per payload byte |
 
-The [verification guide](docs/verification.md) contains commands and explicit proof/test scope. The [Experiment 0–13 index](docs/experiments.md) describes the research progression and links each lab's program, checker, results and limitations. [Compact reference evidence](docs/evidence/README.md) preserves selected tables.
+The [verification guide](docs/verification.md) contains commands and explicit proof/test scope. The [Experiment 0–14 index](docs/experiments.md) describes the research progression and links each lab's program, checker, results and limitations. [Compact reference evidence](docs/evidence/README.md) preserves selected tables.
 
 A passing fault campaign confirms the expected outcomes, including deliberately silent data errors where applicable. Functional gate replay is sampled digital comparison without SDF. The power numbers are activity-based estimates from a fixed routed design and nominal extracted parasitics, not measured silicon power.
 
