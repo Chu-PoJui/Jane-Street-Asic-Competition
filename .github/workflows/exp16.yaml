@@ -1,0 +1,98 @@
+name: PinSeq24 Exp 16 Pulse Pair Integrity
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/exp16.yaml'
+      - 'tools/*16.py'
+      - 'tools/learn15.py'
+      - 'test/exp16_checks.py'
+      - 'tools/*13.py'
+      - 'tools/exp13_frozen.json'
+      - 'docs/exp16.md'
+      - 'programs/pair16.asm'
+      - 'programs/widths16_six.json'
+      - 'programs/widths15.json'
+      - 'tools/timing24.py'
+      - 'tools/paths24.py'
+      - 'src/**'
+      - 'info.yaml'
+      - 'tools/asm24.py'
+      - 'host/pinseq_host.py'
+      - 'test/check_host_loader.py'
+      - 'test/tb_host_loader.sv'
+permissions:
+  contents: read
+jobs:
+  rtl:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install Icarus
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Run full RTL campaign
+        run: |
+          python3 test/exp16_checks.py
+          python3 tools/run_exp16.py --out test/sim_build/exp16-rtl
+          python3 tools/audit16.py test/sim_build/exp16-rtl
+          cat test/sim_build/exp16-rtl/status.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pinseq24-exp16-rtl
+          path: |
+            test/sim_build/exp16-rtl
+            !test/sim_build/exp16-rtl/rtl_sim
+  gate:
+    needs: rtl
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned Icarus 13 compiler and runtime
+        run: |
+          set -euo pipefail
+          deb="$RUNNER_TEMP/iverilog_13.0-1_amd64.deb"
+          curl -fsSL --retry 3 --connect-timeout 20 --max-time 180 -o "$deb" \
+            https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          echo "888bca6b06289ea8b55368d43db38dc88932938319ab40d45a763ce5114e8505  $deb" | sha256sum -c -
+          dpkg-deb -x "$deb" "$RUNNER_TEMP/iv13"
+          echo "$RUNNER_TEMP/iv13/usr/bin" >> "$GITHUB_PATH"
+      - name: Verify simulator paths and versions
+        run: |
+          set -euo pipefail
+          for tool in iverilog vvp; do
+            path="$(command -v "$tool")"
+            version="$("$tool" -V 2>&1 | sed -n '1p')"
+            echo "$path - $version"
+            [[ "$path" == "$RUNNER_TEMP/iv13/usr/bin/$tool" && "$version" == *"version 13."* ]] || exit 1
+          done
+      - name: Fetch and verify v1.0.0 physical inputs
+        run: |
+          curl -fsSL --connect-timeout 20 --max-time 180 \
+            https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/releases/download/v1.0.0/tt_submission.zip \
+            -o "$RUNNER_TEMP/submission.zip"
+          python3 tools/prepare13.py --submission "$RUNNER_TEMP/submission.zip" --out "$RUNNER_TEMP/bundle"
+      - name: Run full RTL and targeted functional gate comparison
+        run: |
+          python3 tools/run_exp16.py --gate-bundle "$RUNNER_TEMP/bundle" --out test/sim_build/exp16-gate
+          python3 tools/audit16.py test/sim_build/exp16-gate
+          cat test/sim_build/exp16-gate/status.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pinseq24-exp16-gate
+          path: |
+            test/sim_build/exp16-gate
+            !test/sim_build/exp16-gate/*_sim

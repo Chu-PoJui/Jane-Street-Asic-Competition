@@ -1,0 +1,3 @@
+threshold detected at three/pair clock 186: expected 2/254, saw 128/254
+balance detected at three/pair clock 1268: expected 128/254, saw 0/254
+sync detected at three/pair clock 186: expected 2/254, saw 0/254

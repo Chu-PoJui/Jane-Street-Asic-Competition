@@ -1,0 +1,52 @@
+TMO 8192
+SETIO 0xfe 0 1
+seek: WAIT 0 RISE START 1
+WAIT 0 FALL STOP 1
+BGEW 96 first
+BR AL seek
+first: WAIT 0 RISE START 1
+WAIT 0 FALL STOP 1
+BGEW 96 first
+BGEW 68 bad
+BGEW 61 check3
+BGEW 40 bad
+BGEW 33 check2
+BGEW 20 bad
+BGEW 13 check1
+BR AL bad
+check1: WAIT 0 RISE START 1
+WAIT 0 FALL STOP 1
+BGEW 96 first
+BGEW 40 pad
+BGEW 33 ok1
+OUTM 0xfe 128 3
+BR AL clear
+ok1: OUTM 0xfe 2 3
+BR AL clear
+check2: WAIT 0 RISE START 1
+WAIT 0 FALL STOP 1
+BGEW 96 first
+BGEW 68 pad
+BGEW 61 ok2
+OUTM 0xfe 128 3
+BR AL clear
+ok2: OUTM 0xfe 4 3
+BR AL clear
+check3: WAIT 0 RISE START 1
+WAIT 0 FALL STOP 1
+BGEW 96 first
+BGEW 20 pad
+BGEW 13 ok3
+OUTM 0xfe 128 3
+BR AL clear
+ok3: OUTM 0xfe 8 3
+BR AL clear
+bad: WAIT 0 RISE START 1
+WAIT 0 FALL STOP 1
+BGEW 96 first
+DELAY 1
+pad: DELAY 1
+OUTM 0xfe 128 3
+BR AL clear
+clear: OUTM 0xfe 0 1
+BR AL seek

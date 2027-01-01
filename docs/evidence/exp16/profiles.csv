@@ -1,0 +1,5 @@
+profile,mode,words,latency,records,cycles,mean_clean_clocks
+three,single,27,6,145,6970,48.667
+three,pair,52,6,207,43239,207.333
+six,single,47,7,196,10614,58.667
+six,pair,85,6,582,138174,240.333

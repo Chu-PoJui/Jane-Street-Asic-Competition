@@ -90,6 +90,10 @@ For a repeatable, trigger-aligned source, the host interleaves captures to recon
 
 A 21-clock input initially produces an unknown response on P7. Retraining on shifted pulse widths maps that same input to P1. The host fits unlabeled widths and compiles a balanced decision tree. After START the chip measures each high time, emits a four-clock reply and rearms with no host transactions. Try the [editable training data](programs/widths15.json) and [lab](docs/exp15.md).
 
+### Detect a substituted pulse (Experiment 16)
+
+A valid width can still convey the wrong symbol. With a cooperating transmitter, a long sync pulse and a second width let the same engine detect all 72 tested single-symbol substitutions. Clean messages take about four times as long. See the [trade-off and counterexamples](docs/exp16.md) and [receiver program](programs/pair16.asm).
+
 ## Verification and reproducibility
 
 | Evidence | Reference result |
@@ -100,7 +104,7 @@ A 21-clock input initially produces an unknown response on P7. Retraining on shi
 | Multi-protocol stress | 21,897,165 sampled cycles in one long RTL stress run; 205,764 targeted paired gate cycles, zero port differences |
 | Workload energy | 102 vs 119 words; paired SPI traces identical, TT estimated energy 54.615 vs 57.635 nJ per payload byte |
 
-The [verification guide](docs/verification.md) contains commands and explicit proof/test scope. The [Experiment 0–15 index](docs/experiments.md) describes the research progression and links each lab's program, checker, results and limitations. [Compact reference evidence](docs/evidence/README.md) preserves selected tables.
+The [verification guide](docs/verification.md) contains commands and explicit proof/test scope. The [Experiment 0–16 index](docs/experiments.md) describes the research progression and links each lab's program, checker, results and limitations. [Compact reference evidence](docs/evidence/README.md) preserves selected tables.
 
 A passing fault campaign confirms the expected outcomes, including deliberately silent data errors where applicable. Functional gate replay is sampled digital comparison without SDF. The power numbers are activity-based estimates from a fixed routed design and nominal extracted parasitics, not measured silicon power.
 

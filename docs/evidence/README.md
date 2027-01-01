@@ -11,5 +11,6 @@ These files are selected outputs preserved from the existing laboratory campaign
 | [Hosted baseline job metadata](baseline_ci.json) | Selected fields from GitHub Actions jobs for runs 52707296154 (GDS, precheck, GL) and 52707296052 (Exp 12). The recorded head SHA is b497bc56e10a69623372e6d60099db2ba86f58f8. Follow the URLs for authoritative hosted status. |
 | [Experiment 14 tables](exp14/) | Local Icarus 13 reference campaign, including sampled bytes, candidate costs and targeted functional gate checksums. See [reproduction and controls](../exp14.md). |
 | [Experiment 15 tables](exp15/) | Local RTL, controls and targeted gate runs on frozen hardware. See the [training protocol and acceptance criteria](../exp15.md). |
+| [Experiment 16 tables](exp16/) | Local framed and single-symbol comparisons, negative controls and targeted functional gate pairs. [Run instructions](../exp16.md). |
 
 Full intermediate logs, routed netlists, GDS, waveforms and power artifacts are deliberately not duplicated here. Archive the matching files from GitHub Actions before retention expires. The [release checklist](../submission.md) explains how to record the final candidate and its own build.

@@ -1,0 +1,6 @@
+Exp 16 FULL RTL + TARGETED GL PASS
+1130 records, 198997 host-quiet cycles. Framed reply latency 6 clocks after the last data fall.
+Single-pulse control: 36/36 data substitutions silent. Framed: 72/72 single substitutions rejected.
+Double substitutions: 126/162 rejected, 36/162 silently accepted. 256/256 framed jitter cases correct.
+262 framed follow-ups correct. Two inserted prefixes silently changed class. Three mutants detected.
+21416 paired cycles, zero differences. No SDF.
