@@ -1,0 +1,6 @@
+Exp 15 FULL RTL + TARGETED GL PASS
+84 measured widths, 2400 pulses, 153419 host-quiet clocks.
+21 shifted probes: 0 correct before, 21 after retraining. Three classes: 6 clocks. Six classes: 7 clocks.
+12 expected missed rises at one clock below minimum gap. Two timeouts recovered. Three code mutations detected.
+1536/1536 in-band jitter probes correct, 384/384 outliers rejected, 12/12 aliases silently misclassified.
+23596 paired RTL/GL cycles, zero differences. No SDF.

@@ -1,0 +1,33 @@
+.balance @fall auto reply0 reply1 reply2 reply3 reply4 reply5 reply6
+TMO 8192
+SETIO 0xfe 0 1
+arm: WAIT 0 RISE START 1
+fall: WAIT 0 FALL STOP 1
+BGEW 33 node3
+BGEW 13 node1
+reply0: OUTM 0xfe 128 3
+BR AL clear
+node1:
+BGEW 20 node2
+reply1: OUTM 0xfe 2 3
+BR AL clear
+node2:
+reply2: OUTM 0xfe 128 3
+BR AL clear
+node3:
+BGEW 61 node5
+BGEW 40 node4
+reply3: OUTM 0xfe 4 3
+BR AL clear
+node4:
+reply4: OUTM 0xfe 128 3
+BR AL clear
+node5:
+BGEW 68 node6
+reply5: OUTM 0xfe 8 3
+BR AL clear
+node6:
+reply6: OUTM 0xfe 128 3
+BR AL clear
+clear: OUTM 0xfe 0 1
+BR AL arm

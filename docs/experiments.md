@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Verification](verification.md) · [Physical design](physical-design.md)
 
-The research question is whether one small, cycle-deterministic instruction engine can replace several fixed protocol controllers, adapt to observed digital events and remain verifiable after physical implementation. This log distinguishes hardware exploration (Experiments 0–3) from later microprogram and verification experiments on the frozen hardware (4–14).
+The research question is whether one small, cycle-deterministic instruction engine can replace several fixed protocol controllers, adapt to observed digital events and remain verifiable after physical implementation. This log distinguishes hardware exploration (Experiments 0–3) from later microprogram and verification experiments on the frozen hardware (4–15).
 
 ## Hardware development
 
@@ -31,6 +31,7 @@ The physical baseline is [b497bc56](https://github.com/Chu-PoJui/Jane-Street-Asi
 | [12 · Workload energy](exp12.md) | Can instruction scheduling change energy while preserving external traces? | 102 vs 119 words; 1,401 identical SPI port samples, 102,289 port cycles per implementation; 13 windows × three PVT estimates. TT SPI 54.615 versus 57.635 nJ/payload byte using duration versus explicit-delay encodings. Functional gate activity and OpenSTA estimates, not silicon measurements. [Paired table](../tools/exp12_ref/comparison.csv). |
 | [13 · Waveform learning and replay](exp13.md) | Can sampled levels from an unfamiliar input generate a replay program on the unchanged release hardware? | 168 windows, 10,752 samples and 116,480 replay cycles with zero sample-grid/replay mismatches; nine targeted gate trials, 18,772 paired cycles, zero port differences. Finite 64-sample windows; off-grid and unresolved transitions are explicitly measured. |
 | [14 · Adaptive replay](exp14.md) | Can interleaved captures and compensated loops improve fidelity and image size on repeatable inputs? | 34 exact replays in 40 stable trials, six over budget and one separate unstable rejection. Six functional gate comparisons matched across 57,869 port cycles. Phase-correlated changes can evade detection. |
+| [15 · Learned pulse responder](exp15.md) | Can measured pulse widths produce an autonomous, fixed-latency classifier? | Three and six classes in 27 and 47 words, respectively. RTL response at 6 or 7 clocks. 2,400 pulses, 23,596 paired functional gate cycles. Short gaps and valid-width substitutions demonstrate limits. |
 
 ## What the experiments establish
 

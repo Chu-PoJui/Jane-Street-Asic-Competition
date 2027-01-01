@@ -1,0 +1,5 @@
+idle_timeout fault 4, released, recovered
+stuck_high fault 4, released, recovered
+threshold detected: initial clock 49: expected 02/fe, got 80/fe
+padding detected: initial clock 26: expected 80/fe, got 00/fe
+pin detected: initial clock 49: expected 02/fe, got 04/fe

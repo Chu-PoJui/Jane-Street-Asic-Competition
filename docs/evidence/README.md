@@ -10,5 +10,6 @@ These files are selected outputs preserved from the existing laboratory campaign
 | [Archived Exp 12 status](exp12_archived_status.txt) | Archived RTL/GL/STA replay record. Fresh hosted RTL and power pass listed separately below; [power inputs and units](../exp12.md). Exact [power](../../tools/exp12_ref/power.csv) and [comparison](../../tools/exp12_ref/comparison.csv) tables are already versioned. |
 | [Hosted baseline job metadata](baseline_ci.json) | Selected fields from GitHub Actions jobs for runs 52707296154 (GDS, precheck, GL) and 52707296052 (Exp 12). The recorded head SHA is b497bc56e10a69623372e6d60099db2ba86f58f8. Follow the URLs for authoritative hosted status. |
 | [Experiment 14 tables](exp14/) | Local Icarus 13 reference campaign, including sampled bytes, candidate costs and targeted functional gate checksums. See [reproduction and controls](../exp14.md). |
+| [Experiment 15 tables](exp15/) | Local RTL, controls and targeted gate runs on frozen hardware. See the [training protocol and acceptance criteria](../exp15.md). |
 
 Full intermediate logs, routed netlists, GDS, waveforms and power artifacts are deliberately not duplicated here. Archive the matching files from GitHub Actions before retention expires. The [release checklist](../submission.md) explains how to record the final candidate and its own build.
