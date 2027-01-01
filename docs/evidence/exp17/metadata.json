@@ -1,0 +1,31 @@
+{
+  "base": "e48bf6f2e94fd4a01275c30947ae0fd91ceb8b19",
+  "seed": 170024,
+  "quick": false,
+  "sdf": false,
+  "versions": {
+    "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0-dirty)",
+    "vvp": "Icarus Verilog runtime version 13.0 (stable) (v13_0-dirty)"
+  },
+  "frozen": {
+    "host/pinseq_host.py": "7bfb0b6125f50ee95c96ab0463a69485d8b47fc5c92f84ace50d53a88769f495",
+    "info.yaml": "8db6c30dcd63785fffaa61ebf707108ba84b87f223aced32026e9c79837eeade",
+    "src/config.json": "903f2331e307e6f36385efaafb4f5fe49740afa81625eb9ff383e465d44b88e1",
+    "src/fifo8_pnr.sdc": "e352c85493cc1b1583c88394ed102016164ada075562e2dc985757741c8af39e",
+    "src/fifo8_signoff.sdc": "2d25b346a63f987806a8c22be0067dedb80f6b9c86b0482757c2780449dfe203",
+    "src/pinseq24.sv": "e166672d1296170affd1d0bbe2213a135a9015cdeb821c98ed2f1f3544a891ce",
+    "src/pinseq24.svh": "2d3fc0667bee2dc9df700dc1a3c19a4d85d9f470aaa5a2ad6945a977c44dffdb",
+    "src/pinseq_fifo8.sv": "ebc1f707494df1e4687301e48bedfd4b62f4f6c72a849f34eaf78b6da1044672",
+    "src/pinseq_host.sv": "868a97bdd333e93e8eb69d0cf31bb851ab26455bef7e856697c0936fdf36c195",
+    "src/tt_um_pj_pinseq24.v": "cbba66179a84d535313d17ae91c5514da2e7ab2f22945014f6880ee4e8164e97",
+    "test/check_host_loader.py": "04734ff329a04652df63a4e6e1446d7598bca35d45dd0a241ea59af60a78eacc",
+    "test/tb_host_loader.sv": "a2853efdcbf8f22b806726ee298c3cc682a1cbcd68d9faf1cb5d140749ddac9c",
+    "tools/asm24.py": "4b94a0c18bdbe736306eed7b45c788ccb48fa3f4e8684b571cdcb6ecf281a828"
+  },
+  "gate_inputs": {
+    "gate_level_netlist.v": "03e0db7307534dd2186cfd8ca34d05759afc76d432a4c6b3ca967510d8868294",
+    "sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+  }
+}

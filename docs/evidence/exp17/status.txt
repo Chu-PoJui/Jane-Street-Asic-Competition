@@ -1,0 +1,6 @@
+Exp 17-19 FULL RTL + TARGETED GL PASS
+17: 126 link trials. Maximum three attempts. Three false ACK controls succeeded at the sender without delivery.
+Randomized 17: 85/96 confirmed, 90/96 delivered at least once, 17 repeated deliveries.
+18: 30 trials, 33 latched writes, 9 trials with repeated writes.
+19: 16 designs, 48 verified writes and 16 NACKs. All reply edges at +6 clocks.
+6 paired traces, 5406 cycles, zero differences. No SDF.

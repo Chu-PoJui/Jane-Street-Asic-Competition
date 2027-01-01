@@ -12,5 +12,6 @@ These files are selected outputs preserved from the existing laboratory campaign
 | [Experiment 14 tables](exp14/) | Local Icarus 13 reference campaign, including sampled bytes, candidate costs and targeted functional gate checksums. See [reproduction and controls](../exp14.md). |
 | [Experiment 15 tables](exp15/) | Local RTL, controls and targeted gate runs on frozen hardware. See the [training protocol and acceptance criteria](../exp15.md). |
 | [Experiment 16 tables](exp16/) | Local framed and single-symbol comparisons, negative controls and targeted functional gate pairs. [Run instructions](../exp16.md). |
+| [Experiments 17–19](exp17/) | Local reference captures summarized by transaction, compiled schedule and targeted gate comparison. [Reproduction and limitations](../exp17.md). |
 
 Full intermediate logs, routed netlists, GDS, waveforms and power artifacts are deliberately not duplicated here. Archive the matching files from GitHub Actions before retention expires. The [release checklist](../submission.md) explains how to record the final candidate and its own build.
