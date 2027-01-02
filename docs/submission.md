@@ -1,120 +1,105 @@
-# Release and submission preparation
+# Release procedure · PinSeq24
 
-This checklist prepares a traceable competition release. The competition form is completed separately after the release is verified. See the [Jane Street announcement](https://blog.janestreet.com/protocol-emulator-asic-competition/) and the current submission form for official requirements.
+[Competition write-up](competition.md) · [Reviewed main build](reviewed-build.md) · [Jane Street FAQ](https://blog.janestreet.com/protocol-emulator-asic-competition/) · [Tiny Tapeout competition](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/)
 
-## Reviewing an existing candidate
+The proposed tag is **v1.1.0**. Keep [v1.0.0](https://github.com/Chu-PoJui/Jane-Street-Asic-Competition/releases/tag/v1.0.0) and its assets available. Experiments 13–19 fetch that exact submission for reproducible gate comparisons.
 
-The steps below document the original preparation from b497bc56. If the documentation is already present, skip the patch and branch creation instructions. Start with the [reviewed build](reviewed-build.md) and check the Actions runs against the exact revision under consideration. Review any further changes against ac902572. A commit SHA is sufficient for identifying the version. Branch promotion and tagging are optional.
+## 1. Freeze the candidate
 
-## 1. Freeze the demonstrated hardware
-
-The established passing commit before documentation preparation is `b497bc56e10a69623372e6d60099db2ba86f58f8` on experiment/12-power. Use that snapshot as the starting point. The documentation update adds a host utility and its independent simulation test, and extends the Exp 12 push trigger to README/docs changes. The RTL, programs, ISA tools, physical constraints, Tiny Tapeout metadata and gds.yaml must remain unchanged.
-
-From a clean clone/checkout, inspect the branch and commit:
+The reference commit after merging Experiments 13–19 is `a8981388b9e4868ab37a9b47f161b09e50182f3c`. For this documentation update, the expected changes are README, docs and `tools/check_release.py`. The following commands check the staged candidate. Keep generated files, patches and downloaded ZIPs outside the index.
 
 ```bash
 git status --short
-git switch experiment/12-power
-git pull --ff-only
-git rev-parse HEAD
-git switch -c submission/pinseq24
-```
-
-If applying the documentation patch externally, first confirm that the base SHA is the established commit. Run git apply --check, then git apply --index with the downloaded patch. Inspect the staged diff before committing. Avoid staging old patch files, private logs or virtual environments. If the repository has already incorporated the update, do not apply it twice.
-
-Before pushing the documentation candidate, run:
-
-```bash
-git diff --cached --check
 git diff --cached --stat
-git diff --cached --exit-code b497bc56 -- src info.yaml programs tools formal test/Makefile .github/workflows/gds.yaml
-source test/.venv/bin/activate
+git diff --cached --check
+git diff --cached --exit-code a8981388b9e4868ab37a9b47f161b09e50182f3c -- src info.yaml programs host formal test .github
 python3 test/check_host_loader.py
-python3 test/check_imem128.py
-python3 test/check_i2c_images.py
-python3 test/exp12_checks.py
+python3 test/exp17_checks.py
 (cd test && make -B && python3 -m cocotb_tools.check_results results.xml)
 ```
 
-The commit token below requests the fresh Exp 12 power job in addition to its RTL job; the GDS workflow runs independently on push.
+Use the [test environment](../test/README.md). Include `[power12]` in the pushed head commit message for a fresh power campaign. Capture `git rev-parse HEAD` after committing. If another commit lands, identify the candidate by the recorded full SHA.
 
-```bash
-git commit -m "Prepare PinSeq24 competition documentation and release [power12]"
-git push -u origin submission/pinseq24
-git rev-parse HEAD
-```
+## 2. Review that SHA on GitHub Actions
 
-Record that full SHA. If any subsequent edit changes it, record the new SHA and run the final checks for that commit again.
-
-## 2. Verify the exact candidate
-
-| Required record | Acceptance |
+| Check | Expected result for this project |
 | --- | --- |
-| RTL regression | Matching candidate, all tests pass; host-loader job also passes |
-| GDS build | Successful, artifact generated; no hidden overall failure in a skipped dependent job |
-| Electrical and timing report | SS/TT/FF setup and hold violation counts and TNS zero; fanout/slew/cap zero; positive worst slacks at 16.666 ns |
-| Functional gate regression | Successful on that GDS netlist; no SDF claim |
-| Hosted ttihp27a precheck | All checks pass on the matching submission artifact |
-| Exp 12 RTL and power | Both jobs succeed; fresh replay uses pinned original physical inputs, not automatically today's GDS; use the separate Exp 12 run as the lab evidence |
-| Other experiment evidence | Historical exact runs, proof logs and reference results linked; reproduce selected tests if needed |
-| License | Repository license and documentation coverage checked; third-party license notices retained |
+| test, formal, docs | 50/50 RTL tests, successful formal job and generated datasheet |
+| gds | Successful hardening, 50/50 functional gate tests, 10/10 hosted ttihp27a prechecks |
+| GDS job summary | Timing PASS, Slew PASS, Capacitance PASS, Fanout PASS. The comparison step allows errors, so inspect its verdicts. |
+| PinSeq24 Exp 12 | Both `rtl` and `power` successful for a fresh energy rerun. A green workflow can contain a skipped job. |
+| Additional lab evidence | See [main build](reviewed-build.md). Documentation changes alone can skip path-filtered workflows. Use Run workflow on the same revision for a new campaign if needed. |
 
-The experimental summary in GDS is important even when the GitHub workflow is green: its checker is configured continue-on-error. Confirm the summary explicitly says Timing PASS, Slew PASS, Capacitance PASS, Fanout PASS. Compare reported metrics against [the baseline](physical-design.md); if implementation changes from tool drift, investigate before tagging.
+A manual Exp 12 dispatch on main also enables power. Check that main still points to the chosen SHA. The energy experiment intentionally uses fixed [Exp 11 physical inputs](exp12.md). It does not estimate power on a replacement GDS. The lab runs and power rerun are project checks. The competition form separately asks for a passing Tiny Tapeout flow and hosted precheck on the exact submitted GDS.
 
-## 3. Archive artifacts before expiry
+## 3. Verify the four original ZIPs
 
-Download from the selected run's Actions page, or use GitHub CLI after authentication. Replace the example variable with the fresh candidate's run ID, not a historical ID. Keep artifacts outside the source tree.
+From the successful **main GDS run**, download `tt_submission.zip`, `gatelevel_test_results.zip`, `precheck_reports.zip` and `gds_render.zip` into one new directory. Keep the original compressed files and names. Use the numeric run IDs following `/actions/runs/` in the two URLs. In Bash, from the candidate checkout, run
 
 ```bash
-RUN_ID=REPLACE_WITH_PASSING_GDS_RUN_ID
-EXP12_RUN_ID=REPLACE_WITH_PASSING_EXP12_RUN_ID
 SHA=$(git rev-parse HEAD)
-ARCHIVE="$HOME/pinseq24-release-$SHA"
-mkdir -p "$ARCHIVE"
-gh run view "$RUN_ID" --json headSha,conclusion,url,jobs > "$ARCHIVE/gds-run.json"
-gh run view "$EXP12_RUN_ID" --json headSha,conclusion,url,jobs > "$ARCHIVE/exp12-run.json"
-gh run download "$RUN_ID" -D "$ARCHIVE/gds-artifacts"
-gh run download "$EXP12_RUN_ID" -D "$ARCHIVE/exp12-artifacts"
-git archive --format=tar.gz --output="$ARCHIVE/source.tar.gz" "$SHA"
-(cd "$ARCHIVE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+ASSETS="$HOME/pinseq24-$SHA"
+mkdir -p "$ASSETS"
+echo "$ASSETS"
+read -rp "GDS run ID > " GDS
+read -rp "Exp 12 run ID > " POWER
 ```
 
-Retain the GDS/submission artifact (including routed views), GDS logs/metrics and resolved constraints, precheck and GL reports, fresh Exp 12 output, and source archive. The separately pinned Exp 11 artifacts used as power inputs must also remain available locally; see [Exp 12 reproduction](exp12.md). Do not put full PDK copies or simulator binaries in the project Git history. Preserve license notices for any separately archived tool/PDK materials.
-
-## 4. Publish the verified snapshot
-
-Only after CI passes, consider fast-forwarding the default branch to the verified release so repository visitors see the documentation. Review the branch graph first; if main has diverged, resolve explicitly and verify the resulting new commit. A fast-forward preserves the already tested commit.
+Place the four ZIPs in the printed directory. Alternatively, with authenticated GitHub CLI, download the original bytes directly into an empty directory.
 
 ```bash
-# Optional, after reviewing the branch graph and confirming acceptance.
-git switch main
-git pull --ff-only
-git merge --ff-only submission/pinseq24
-git push origin main
+(
+  set -euo pipefail
+  set -C
+  repo=Chu-PoJui/Jane-Street-Asic-Competition
+  for name in tt_submission gatelevel_test_results precheck_reports gds_render; do
+    id=$(gh api "repos/$repo/actions/runs/$GDS/artifacts" --jq ".artifacts[] | select(.name==\"$name\") | .id")
+    [[ "$id" =~ ^[0-9]+$ ]]
+    gh api "repos/$repo/actions/artifacts/$id/zip" > "$ASSETS/$name.zip"
+  done
+)
 ```
 
-Confirm the default-branch run if using its URL in the final form. A tag is attached to the exact verified commit, not merely the most recent branch tip. For example, after confirming the full SHA and final results, choose a new release tag that does not already exist.
+Verify the downloads with Python 3.10+ and public GitHub API access.
 
 ```bash
-git tag -a v1.0.0 -m "PinSeq24 competition release" VERIFIED_FULL_SHA
-git push origin v1.0.0
-git rev-list -n 1 v1.0.0
+python3 tools/check_release.py --sha "$SHA" --run "$GDS" --assets "$ASSETS" --power-run "$POWER"
+(cd "$ASSETS" && sha256sum -c SHA256SUMS)
 ```
 
-Replace VERIFIED_FULL_SHA with the actual passing SHA. Do not move a published release tag to a different commit. Keep the old 64-word and earlier experiments intact.
+The [checker](../tools/check_release.py) reads public workflow metadata, checks job conclusions, matches all four archive digests, inspects commit_id.json, validates both test XML files and checks the three-corner metrics, top, period and PDK. Its only write is a local `SHA256SUMS` after success. Record the printed GDS and netlist hashes. Omitting `--power-run` checks only GDS assets and explicitly excludes Exp 12. A failure, missing result or unexpected test count requires review. Keep the exact archive intact.
 
-## 5. Form evidence map (for later)
+Retain GDS_logs, the candidate source, full run links, Exp 12 output and any pinned inputs separately before artifact expiry. With GDS_logs extracted, `python3 tools/imem_report.py /path/to/runs/wokwi` reruns the detailed comparison. Inspect the [flow settings](physical-design.md) if the results differ from the reference.
 
-The submission form has its own word limits; the repository documentation provides the underlying evidence. No form answers are finalized by this checklist.
+## 4. Tag and release only after review
 
-| Form area | Source to cite |
+Confirm the candidate SHA against both links, preserve the same revision for the form, and make sure the proposed tag is unused. These commands are a separate publication step. Run them only after deciding to publish.
+
+```bash
+git show -s --format='%H %s' "$SHA"
+git ls-remote --tags origin refs/tags/v1.1.0
+```
+
+If the remote tag listing is empty and the revision is approved, create an annotated tag on that explicit SHA.
+
+```bash
+git tag -a v1.1.0 "$SHA" -m "PinSeq24 v1.1.0 — programmable capture, response and recovery"
+git push origin refs/tags/v1.1.0
+git rev-list -n 1 v1.1.0
+```
+
+Select the existing tag in GitHub Releases. Attach the four verified ZIPs and `SHA256SUMS`. Include the full SHA, main GDS URL, precheck and gate counts, actual timing margins and any fresh power link in the release body. A tag push can start additional workflows. Keep the selected run and attached bytes together. Avoid a new commit just to embed the candidate's own SHA.
+
+## Evidence for the form
+
+| Question | Reference |
 | --- | --- |
-| Project name, overview, uniqueness | [README](../README.md), [architecture](architecture.md) |
-| Demonstrated protocols and chip versus host | [README protocol table](../README.md#protocol-demonstrations), [new protocol workflow](bringup.md), [Exp 8](exp8.md) |
-| Two or three strongest capabilities | [Responder](responder.md), [timing-aware assembler](timing24.md), [integration stress](exp11.md), [formal verification](formal7.md) |
-| Verification methodology, limitations, AI | [Verification](verification.md), [experiment index and results](experiments.md) |
-| ISA and documentation | [ISA](isa.md), [host transactions](bringup.md) |
-| Physical flow, licenses and constraints | [Physical design](physical-design.md), [LICENSE](../LICENSE), [Tiny Tapeout metadata](../info.yaml) |
-| Exact submitted SHA and passing GDS run | Record only after the final candidate passes |
+| What changes after fabrication? | [Competition write-up](competition.md) and [editable demo](../README.md#add-a-new-protocol-without-touching-rtl) |
+| Demonstrated protocols and host responsibilities | [Roles](../README.md#protocol-demonstrations), [host transactions](bringup.md) |
+| Capabilities, evidence and untested cases | [Stress](exp11.md), [learned response](exp15.md), [retry and visible effects](exp17.md) |
+| Reproduction and AI assistance | [Verification](verification.md), [formal assumptions](formal7.md), [test guide](../test/README.md) |
+| Architecture, instructions and bitstream | [Architecture](architecture.md), [ISA](isa.md), [assembler](../tools/asm24.py) |
+| Timing, flow changes and licenses | [Physical design](physical-design.md), [configuration](../src/config.json), [Apache 2.0](../LICENSE) |
+| Actual SHA, asset identity and hosted run | Use the final release record and its matching Actions URL |
 
-Personal details, team name, shipping country, permission to feature the work, and agreement to the current Tiny Tapeout terms are the entrant's decisions. Leave those to the actual submission. The hardware has not been fabricated yet, and the proposed board adapter is not a demonstrated physical-board result.
+Complete the competition form separately. The entrant supplies contact information, permissions and acceptance of the applicable terms.

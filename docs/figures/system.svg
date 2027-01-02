@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="492" viewBox="0 0 1180 492" role="img" aria-labelledby="title desc">
+<title id="title">Where a PinSeq24 protocol runs</title>
+<desc id="desc">The host compiles and loads the program through a handshake interface. Two program banks feed one sequencer. Its FIFO, event timer and registered GPIO connect to an external peer. The host can exchange bytes while the program runs.</desc>
+<defs>
+<marker id="arrow" orient="auto-start-reverse" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 0L8 4L0 8Z" fill="#3c607b"/></marker>
+</defs>
+<rect width="1180" height="492" rx="18" fill="#f4f7fb"/>
+<rect x="255" y="20" width="690" height="452" rx="18" fill="white" stroke="#90a7bf" stroke-width="2"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#102337" text-anchor="middle">
+<text x="600" y="57" font-size="22" font-weight="bold">PinSeq24 · single clock domain</text>
+<g stroke-width="1.5">
+<rect x="16" y="170" width="178" height="152" rx="12" fill="#e6ecf4" stroke="#b1c4d9"/>
+<rect x="1006" y="170" width="158" height="152" rx="12" fill="#e6ecf4" stroke="#b1c4d9"/>
+<rect x="280" y="170" width="201" height="152" rx="12" fill="#e0efff" stroke="#82acd6"/>
+<rect x="280" y="84" width="456" height="57" rx="10" fill="#e0efff" stroke="#82acd6"/>
+<rect x="280" y="355" width="456" height="83" rx="10" fill="#e0efff" stroke="#82acd6"/>
+<rect x="529" y="170" width="207" height="152" rx="12" fill="#132e48" stroke="#132e48"/>
+<rect x="783" y="170" width="138" height="152" rx="12" fill="#dcf6ef" stroke="#5eb59d"/>
+</g>
+<g stroke="#3c607b" stroke-width="2.2" fill="none" marker-end="url(#arrow)">
+<path d="M380 170V142"/><path d="M632 141V169"/>
+<path d="M194 246H279" marker-start="url(#arrow)"/><path d="M481 246H528" marker-start="url(#arrow)"/><path d="M736 246H782" marker-start="url(#arrow)"/><path d="M921 246H1005" marker-start="url(#arrow)"/>
+<path d="M380 322V354" marker-start="url(#arrow)"/><path d="M632 322V354" marker-start="url(#arrow)"/>
+</g>
+<g font-size="19" font-weight="bold">
+<text x="105" y="206">Host</text><text x="380" y="206">Loader</text><text x="632" y="206" fill="white">Sequencer</text>
+<text x="852" y="206">GPIO</text><text x="1085" y="206">Peer</text>
+<text x="508" y="120">Program store · 2 × 64 words × 24 bits</text>
+<text x="508" y="387">TX and RX FIFOs</text>
+</g>
+<g font-size="17">
+<text x="105" y="242">Fit or edit</text><text x="105" y="269">Assemble</text><text x="105" y="296">Load and start</text>
+<text x="380" y="242">REQ / ACK</text><text x="380" y="269">6 nibbles / word</text><text x="380" y="296">Status and faults</text>
+<g fill="white"><text x="632" y="242">Issue and branch</text><text x="632" y="269">Shift and compare</text><text x="632" y="296">Wait and capture</text></g>
+<text x="852" y="242">Data / OE</text><text x="852" y="269">Open drain</text><text x="852" y="296">Input sync</text>
+<text x="1085" y="242">Digital bus</text><text x="1085" y="269">or custom</text><text x="1085" y="296">device</text>
+<text x="508" y="416">8 bytes per direction</text>
+<text x="105" y="359">8 in + 8 out</text><text x="1085" y="359">8 bidirectional</text>
+</g>
+</g></svg>
